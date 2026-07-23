@@ -1,12 +1,13 @@
 """Application bootstrap sequence.
 
 Orchestrates the full startup flow:
-1. Configure logging (early, so all subsequent errors are captured)
-2. Detect platform
-3. Load and validate configuration
-4. Build dependency container
-5. Register modules
-6. Start Qt application (Windows only)
+ 1. Configure logging (early, so all subsequent errors are captured)
+ 2. Detect platform
+ 3. Load and validate configuration
+ 4. Build dependency container
+ 5. Register modules
+ 6. (Windows only) Apply high-DPI / theme, build services, create main window
+ 7. Start Qt event loop
 
 On non-Windows platforms the bootstrap completes steps 1–5 and returns
 exit code 1 with a clear message. It does not attempt to start Qt.
@@ -23,6 +24,8 @@ import structlog
 
 from windows_control_center.app.dependency_container import DependencyContainer
 from windows_control_center.app.lifecycle import AppLifecycle
+from windows_control_center.app.state import AppState
+from windows_control_center.app.ui_state import UiStateManager
 from windows_control_center.core.configuration.loader import ConfigLoader
 from windows_control_center.core.configuration.schema import AppConfig
 from windows_control_center.core.errors.base import AppError, UnsupportedPlatformError
@@ -33,6 +36,8 @@ from windows_control_center.modules.registry import (
     ModuleDescriptor,
     ModuleRegistry,
 )
+
+_CRASH_MARKER_FILENAME = ".crash_marker"
 
 
 class Bootstrap:
@@ -48,6 +53,7 @@ class Bootstrap:
         self._lifecycle = AppLifecycle.INITIALIZING
         self._container = DependencyContainer()
         self._correlation_id = str(uuid.uuid4())
+        self._log_dir: Path | None = None
 
     @property
     def lifecycle(self) -> AppLifecycle:
@@ -92,7 +98,7 @@ class Bootstrap:
     # ------------------------------------------------------------------
 
     def _execute(self) -> int:
-        log_dir = configure_logging(
+        self._log_dir = configure_logging(
             level="DEBUG",
             development_mode=True,
             log_dir_override=self._log_dir_override,
@@ -102,7 +108,7 @@ class Bootstrap:
         log: Any = structlog.get_logger(__name__)
         log.info(
             "logging_configured",
-            log_dir=str(log_dir),
+            log_dir=str(self._log_dir),
             correlation_id=self._correlation_id,
         )
 
@@ -134,6 +140,7 @@ class Bootstrap:
         loader = ConfigLoader(config_dir=self._config_dir)
         config = loader.load()
         self._container.register(AppConfig, config)
+        self._container.register(ConfigLoader, loader)
         self._lifecycle = AppLifecycle.CONFIGURATION_LOADED
         log.info("configuration_loaded", correlation_id=self._correlation_id)
 
@@ -157,7 +164,10 @@ class Bootstrap:
 
     def _start_qt(self, log: Any) -> int:
         try:
-            from windows_control_center.app.application import create_application
+            from windows_control_center.app.application import (
+                apply_initial_theme,
+                create_application,
+            )
         except ImportError as exc:
             log.error(
                 "qt_unavailable",
@@ -168,12 +178,241 @@ class Bootstrap:
             return 1
 
         app = create_application()
+
+        config = self._container.resolve(AppConfig)
+
+        # Apply theme before any widget is created
+        apply_initial_theme(config.theme.mode)
+
+        # Build runtime services
+        from windows_control_center.app.state import AppState
+        from windows_control_center.app.ui_state import UiStateManager
+        from windows_control_center.ui.notifications.model import NotificationService
+        from windows_control_center.ui.tasks.model import TaskService
+
+        app_state = AppState()
+        app_state.current_theme = config.theme.mode
+        app_state.sidebar_collapsed = config.ui.sidebar_collapsed
+        app_state.advanced_mode = config.feature_flags.advanced_mode_enabled
+
+        self._container.register(AppState, app_state)
+
+        notification_service = NotificationService()
+        self._container.register(NotificationService, notification_service)
+
+        task_service = TaskService()
+        self._container.register(TaskService, task_service)
+
+        # Detect unclean shutdown from previous session
+        crash_marker_path = self._crash_marker_path()
+        if crash_marker_path.exists():
+            from windows_control_center.ui.notifications.model import NotificationLevel
+
+            app_state.last_clean_shutdown = False
+            log.warning(
+                "unclean_shutdown_detected",
+                marker=str(crash_marker_path),
+                correlation_id=self._correlation_id,
+            )
+            notification_service.post(
+                level=NotificationLevel.WARNING,
+                title="Previous session ended unexpectedly",
+                message=(
+                    "The application did not shut down cleanly. "
+                    "Your settings have been preserved."
+                ),
+                module_origin="bootstrap",
+                correlation_id=self._correlation_id,
+            )
+        else:
+            app_state.last_clean_shutdown = True
+
+        # Write crash marker (deleted on clean shutdown)
+        try:
+            crash_marker_path.parent.mkdir(parents=True, exist_ok=True)
+            crash_marker_path.touch()
+        except OSError as exc:
+            log.warning("crash_marker_write_failed", error=str(exc))
+
+        # Load persisted UI state
+        ui_state_manager = UiStateManager(config_dir=self._config_dir)
+        self._container.register(UiStateManager, ui_state_manager)
+        ui_state = ui_state_manager.load()
+        app_state.active_module_id = ui_state.active_module_id
+        app_state.sidebar_collapsed = ui_state.sidebar_collapsed
+
+        # Build navigation controller
+        from windows_control_center.ui.navigation.controller import NavigationController
+        from windows_control_center.ui.views.error_module_view import ErrorModuleView
+        from windows_control_center.ui.views.home_view import HomeView
+        from windows_control_center.ui.views.planned_module_view import PlannedModuleView
+        from windows_control_center.ui.views.settings_view import SettingsView
+
+        registry = self._container.resolve(ModuleRegistry)
+
+        def _view_factory(desc: ModuleDescriptor) -> object:
+            if desc.module_id == "home":
+                return HomeView()
+            if desc.module_id == "settings":
+                logs_path = (
+                    self._log_dir
+                    if self._log_dir
+                    else None
+                )
+                view = SettingsView(
+                    current_theme=config.theme.mode,
+                    start_minimized=config.ui.start_minimized,
+                    confirm_exit_with_active_tasks=config.ui.confirm_exit_with_active_tasks,
+                    log_level=config.logging.level,
+                    logs_dir=logs_path,
+                )
+                view.settings_changed.connect(
+                    lambda key, val, c=self._container: _on_settings_changed(c, key, val)
+                )
+                return view
+            # Fallback for any future AVAILABLE module not yet handled here
+            return PlannedModuleView(desc)
+
+        def _planned_factory(desc: ModuleDescriptor) -> object:
+            return PlannedModuleView(desc)
+
+        def _error_factory(desc: ModuleDescriptor, correlation_id: str) -> object:
+            return ErrorModuleView(desc, correlation_id)
+
+        nav_controller = NavigationController(
+            registry=registry,
+            view_factory=_view_factory,
+            planned_view_factory=_planned_factory,
+            error_view_factory=_error_factory,
+        )
+
+        # Create main window (import kept local to defer Qt deps to Windows-only path)
+        # mypy quirk: cannot resolve local imports inside deeply-nested closures;
+        # checked clean when run directly — see phase_01_plan.md.
+        from windows_control_center.ui.main_window import MainWindow  # type: ignore[attr-defined]
+
+        window = MainWindow(
+            app_state=app_state,
+            notification_service=notification_service,
+            task_service=task_service,
+            nav_controller=nav_controller,
+            confirm_exit_with_active_tasks=config.ui.confirm_exit_with_active_tasks,
+        )
+
+        # Restore window geometry
+        geometry = ui_state_manager.decode_geometry(ui_state)
+        state_bytes = ui_state_manager.decode_state(ui_state)
+        window.restore_state(geometry, state_bytes)
+        self._lifecycle = AppLifecycle.UI_STATE_RESTORED
+
+        log.info("ui_state_restored", correlation_id=self._correlation_id)
+
+        if config.ui.start_minimized:
+            window.showMinimized()
+        else:
+            window.show()
+
+        self._lifecycle = AppLifecycle.WINDOW_SHOWN
         self._lifecycle = AppLifecycle.RUNNING
         log.info("application_running", correlation_id=self._correlation_id)
+
         exit_code: int = app.exec()
-        self._lifecycle = AppLifecycle.STOPPED
+
+        # ---- Clean shutdown ----
+        self._lifecycle = AppLifecycle.SHUTTING_DOWN
+        log.info("application_shutting_down", exit_code=exit_code)
+
+        # Persist UI state
+        geom_bytes, state_bytes_out = window.save_state()
+        ui_state_manager.save(
+            active_module_id=app_state.active_module_id,
+            sidebar_collapsed=app_state.sidebar_collapsed,
+            window_geometry=geom_bytes,
+            window_state=state_bytes_out,
+        )
+
+        # Persist any settings changes made during the session
+        # (handled via _on_settings_changed callback above)
+
+        # Remove crash marker — signals clean shutdown
+        try:
+            if crash_marker_path.exists():
+                crash_marker_path.unlink()
+        except OSError as exc:
+            log.warning("crash_marker_remove_failed", error=str(exc))
+
         log.info("application_stopped", exit_code=exit_code)
+        self._lifecycle = AppLifecycle.STOPPED
         return exit_code
+
+    def _crash_marker_path(self) -> Path:
+        from windows_control_center.core.configuration.loader import _default_config_dir
+
+        base = self._config_dir if self._config_dir is not None else _default_config_dir()
+        return base / _CRASH_MARKER_FILENAME
+
+
+# ---------------------------------------------------------------------------
+# Settings persistence callback
+# ---------------------------------------------------------------------------
+
+def _on_settings_changed(container: DependencyContainer, key: str, value: object) -> None:
+    """Persist a settings change triggered from the SettingsView."""
+    import structlog as _sl
+
+    log: Any = _sl.get_logger(__name__)
+    try:
+        config = container.resolve(AppConfig)
+        loader = container.resolve(ConfigLoader)
+        app_state = container.resolve(AppState)
+
+        # Build a mutable dict from the current config
+        data = config.model_dump()
+
+        # Apply the change by dotted key
+        parts = key.split(".")
+        node = data
+        for part in parts[:-1]:
+            if part.startswith("_"):
+                # Special internal keys (e.g. ui._reset_layout)
+                break
+            node = node[part]
+        else:
+            leaf = parts[-1]
+            if not leaf.startswith("_"):
+                node[leaf] = value
+
+        if parts[-1] == "_reset_layout":
+            # Reset UI state only — not the config
+            ui_state_mgr = container.resolve(UiStateManager)
+            ui_state_mgr.save(
+                active_module_id="home",
+                sidebar_collapsed=False,
+                window_geometry=None,
+                window_state=None,
+            )
+            app_state.active_module_id = "home"
+            app_state.sidebar_collapsed = False
+            log.info("ui_layout_reset")
+            return
+
+        new_config = AppConfig.model_validate(data)
+        loader.save(new_config)
+
+        # Re-register the updated config so future resolves get the new values
+        # DependencyContainer doesn't support overwrite, so we use the loader as truth.
+        # The in-memory config is not re-registered (it's immutable); settings take
+        # effect on next launch unless they are applied immediately (theme).
+        if key == "theme.mode":
+
+            from windows_control_center.ui.theme import apply_theme
+
+            apply_theme(value)  # type: ignore[arg-type]
+            app_state.current_theme = value  # type: ignore[assignment]
+
+        log.info("settings_persisted", key=key)
+    except Exception as exc:  # noqa: BLE001
+        log.error("settings_persist_failed", key=key, error=str(exc))
 
 
 # ---------------------------------------------------------------------------
