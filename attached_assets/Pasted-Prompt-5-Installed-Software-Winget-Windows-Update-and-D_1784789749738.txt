@@ -1,0 +1,265 @@
+Prompt 5 — Installed Software, Winget, Windows Update, and Drivers
+
+Continue the project.
+
+This is Phase 5.
+
+Implement the following modules:
+
+- Installed Software
+- Winget
+- Windows Update
+- Drivers
+
+Read all previous project documentation first.
+
+Before editing:
+
+- Verify existing tests.
+- Audit available Windows providers.
+- Write docs/phases/phase_05_plan.md.
+- Present the plan.
+- Wait for APPROVE PHASE 5.
+
+==================================================
+INSTALLED SOFTWARE
+==================================================
+
+Discover installed software from reliable Windows sources, including:
+
+- HKLM 64-bit uninstall registry
+- HKLM 32-bit uninstall registry
+- HKCU uninstall registry
+- Supported packaged-app inventory
+- Winget inventory where available
+
+Normalize duplicate entries carefully.
+
+Display:
+
+- Name
+- Version
+- Publisher
+- Installation date when trustworthy
+- Estimated or reported size
+- Installation source
+- Architecture
+- Scope
+- Install location
+- Uninstall availability
+- Silent uninstall availability when explicitly known
+- Winget package ID when matched
+
+Do not treat missing size as zero.
+
+Support:
+
+- Search
+- Filter
+- Sort
+- Application details
+- Open install location
+- Copy information
+- Export list
+- Standard uninstall
+- Winget uninstall when appropriate
+
+Safety:
+
+- Parse uninstall commands safely.
+- Do not silently add flags to unknown uninstallers.
+- Show the exact intended operation in a safe preview.
+- Require confirmation.
+- Handle external uninstallers that remain open.
+- Refresh the installed-software list after completion.
+- Verify whether the product remains installed.
+
+==================================================
+WINGET MODULE
+==================================================
+
+Detect Winget availability and version.
+
+Implement:
+
+- Package search
+- Package details
+- Installed packages
+- Available upgrades
+- Sources
+- Install
+- Upgrade
+- Uninstall
+- Multiple-operation queue
+- Progress
+- Cancellation where supported
+- Queue retry
+- Operation history
+
+Each queued item must show:
+
+- Package ID
+- Package name
+- Requested action
+- Source
+- Version
+- Status
+- Progress
+- Start time
+- Result
+- Error details
+
+Security requirements:
+
+- Use package IDs rather than ambiguous names.
+- Show package source.
+- Avoid accepting agreements silently unless the user explicitly approves.
+- Do not run arbitrary installer URLs.
+- Do not infer successful installation from exit code alone.
+- Verify final installed state.
+- Handle Winget source failures separately.
+- Protect against duplicate queue entries.
+
+==================================================
+WINDOWS UPDATE MODULE
+==================================================
+
+Implement capability-based Windows Update integration.
+
+Features:
+
+- Check for updates
+- List pending updates
+- Update title
+- Category
+- KB number
+- Download size when available
+- Restart requirement
+- Security classification
+- Download status
+- Install status
+- Last successful check
+- Last successful installation
+- Update history
+- Pause-update status
+- Open native Windows Update settings
+
+State-changing actions:
+
+- Download selected updates if supported
+- Install selected updates if supported
+- Install all suitable updates
+- Pause updates only through supported Windows settings or policy interfaces
+- Resume updates
+- Schedule restart reminder inside the application
+- Detect restart required
+
+Requirements:
+
+- Never claim that updates were installed without verification.
+- Never weaken update policies to force functionality.
+- Clearly report when a required Windows API or service is unavailable.
+- Separate scanning, downloading, installing, and restart-required states.
+- Handle long-running operations asynchronously.
+- Prevent application shutdown during critical installation unless safely cancellable.
+- Do not promise cancellation after Windows has entered a non-cancellable update stage.
+
+==================================================
+DRIVERS MODULE
+==================================================
+
+Implement driver and device inventory using supported Windows device sources.
+
+Display:
+
+- Device name
+- Device class
+- Manufacturer
+- Driver provider
+- Driver version
+- Driver date
+- Device status
+- Hardware ID
+- Instance ID
+- Signed-driver status when available
+- Problem code
+- Restart requirement
+- Available update status when reliably reported
+
+Include categories:
+
+- Display adapters
+- Audio
+- Network
+- Wi-Fi
+- Bluetooth
+- Chipset and system devices
+- Storage controllers
+- USB
+- Other devices with problems
+
+Support:
+
+- Search
+- Filter
+- Device details
+- Copy identifiers
+- Open Device Manager
+- Open Windows Update
+- Rescan devices when safely supported
+- Export report
+
+Driver-update policy:
+
+- Do not scrape random driver-download websites.
+- Do not automatically download drivers from unknown sources.
+- Prefer Windows Update, Winget-supported vendor applications, or explicit official vendor providers.
+- Show provenance before any installation.
+- Treat driver installation as a high-risk operation.
+- Recommend a restore point before driver installation.
+- Require administrator privileges.
+- Require explicit confirmation.
+- Verify device state afterward.
+- Record restart requirement.
+
+If reliable automatic driver installation cannot be implemented through supported sources, provide honest inventory and guided official update actions rather than fake installation buttons.
+
+==================================================
+TESTING
+==================================================
+
+Test:
+
+- Software inventory normalization
+- Duplicate handling
+- Missing fields
+- Safe uninstall parsing
+- Winget JSON/text parsing
+- Winget queue behavior
+- Winget failure handling
+- Update-state transitions
+- Restart-required state
+- Driver normalization
+- Device-problem handling
+- Provider unavailability
+- Long operation cancellation
+- Final-state verification
+- No false success messages
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 5 is complete only when:
+
+- Installed Software is functional.
+- Winget is functional where available.
+- Windows Update accurately represents capability and state.
+- Driver inventory is functional.
+- Driver updates are limited to trustworthy providers.
+- All state changes are audited.
+- All previous tests continue to pass.
+- Ruff and mypy pass.
+- docs/phases/phase_05_report.md exists.
+
+Stop after Phase 5.
