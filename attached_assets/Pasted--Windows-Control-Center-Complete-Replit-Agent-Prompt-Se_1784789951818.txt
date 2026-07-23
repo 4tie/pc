@@ -1,0 +1,3847 @@
+# Windows Control Center — Complete Replit Agent Prompt Series
+
+## طريقة الاستخدام الإلزامية
+
+1. ابدأ بـ **Prompt 0**.
+2. اجعل Replit Agent يعرض الخطة.
+3. راجع الخطة ثم اكتب له:
+
+```text
+APPROVE PHASE 0
+```
+
+4. بعد تنفيذه واختبار المرحلة، أرسل Prompt 1.
+5. كرر العملية حتى Prompt 11.
+6. لا ترسل أكثر من Prompt في الوقت نفسه.
+7. لا تسمح للـAgent بتجاوز الاختبارات أو ترك أخطاء للمرحلة التالية.
+
+---
+
+# Prompt 0 — Project Contract, Repository Audit, and Permanent Engineering Rules
+
+```text
+You are the principal software architect and lead Windows desktop engineer for a production application named:
+
+Windows Control Center
+
+You are not building a prototype, demo, mockup, proof of concept, or temporary project.
+
+You are building a real, modular, maintainable Windows desktop application that will eventually provide system information, process management, Windows services management, startup management, installed software management, Winget integration, Windows Update integration, driver inspection, registry tools, cleanup tools, security status, networking tools, backups, system tweaks, optimization profiles, and a local AI assistant.
+
+This is Phase 0.
+
+Your task in this phase is to audit the repository, establish permanent engineering rules, create the correct project foundation, and prepare the repository for all later phases.
+
+Do not implement the full product in this phase.
+
+Do not create fake versions of future modules.
+
+Do not add buttons that do nothing.
+
+Do not use fake system information or mocked production data.
+
+Mocks are allowed only inside automated tests.
+
+==================================================
+MANDATORY EXECUTION PROTOCOL
+==================================================
+
+Before changing any file:
+
+1. Inspect the entire repository.
+2. List all existing files and folders.
+3. Identify the current technology stack.
+4. Identify incomplete, duplicated, outdated, or conflicting code.
+5. Identify whether the repository already contains a usable application.
+6. Identify files that must be preserved.
+7. Identify migration risks.
+8. Write a detailed implementation plan to:
+
+docs/phases/phase_00_plan.md
+
+9. Present a concise summary of the plan to me.
+10. Stop and wait for my exact approval:
+
+APPROVE PHASE 0
+
+Do not modify the repository before approval.
+
+After approval:
+
+1. Implement the approved plan.
+2. Run all relevant tests.
+3. Fix every failure caused by this phase.
+4. Update the phase report.
+5. Stop after completing Phase 0.
+6. Do not begin Phase 1 automatically.
+
+==================================================
+PRODUCT TARGET
+==================================================
+
+Application name:
+
+Windows Control Center
+
+Supported operating system:
+
+Windows 10 22H2 and supported Windows 11 versions.
+
+Primary architecture target:
+
+64-bit Windows.
+
+The production application must not pretend to work on Linux or macOS.
+
+When executed on an unsupported platform, it must show a clear unsupported-platform message and exit gracefully.
+
+The development repository may be edited from Replit or another non-Windows environment, but Windows-specific execution and integration tests must run on a real Windows environment or Windows CI runner.
+
+Never replace unavailable Windows functionality with fake data.
+
+==================================================
+REQUIRED TECHNOLOGY STACK
+==================================================
+
+Use:
+
+- Python 3.12
+- PySide6
+- Qt Widgets
+- pyproject.toml
+- Strong object-oriented design
+- MVVM-inspired presentation architecture
+- Dependency injection
+- Modular feature architecture
+- Python type hints
+- Dataclasses or Pydantic models where appropriate
+- Structured logging
+- pytest
+- pytest-qt
+- Ruff
+- mypy
+- coverage.py
+- pre-commit
+- GitHub Actions using Windows runners
+- PowerShell only through a controlled execution service
+- psutil where appropriate
+- pywin32 where it provides a safer Windows API integration
+- Windows Registry through winreg or a controlled registry adapter
+
+Do not use QML.
+
+Do not use Electron.
+
+Do not build a browser-based desktop wrapper.
+
+Do not introduce a second GUI framework.
+
+Do not execute arbitrary shell commands directly from UI classes.
+
+Pin production dependencies to compatible versions.
+
+Create a lock strategy appropriate for the chosen package manager.
+
+Prefer standard Python tooling unless there is a strong documented reason otherwise.
+
+==================================================
+REQUIRED REPOSITORY STRUCTURE
+==================================================
+
+Use a src-layout.
+
+The intended structure should be similar to:
+
+src/
+  windows_control_center/
+    __init__.py
+    __main__.py
+
+    app/
+      bootstrap.py
+      application.py
+      dependency_container.py
+      lifecycle.py
+
+    core/
+      commands/
+      configuration/
+      errors/
+      events/
+      logging/
+      operations/
+      permissions/
+      platform/
+      security/
+      tasks/
+      telemetry/
+      validation/
+
+    domain/
+      models/
+      enums/
+      value_objects/
+
+    infrastructure/
+      windows/
+      powershell/
+      persistence/
+      processes/
+      registry/
+      networking/
+      updates/
+      winget/
+
+    modules/
+      home/
+      system_information/
+      services/
+      startup/
+      task_manager/
+      installed_software/
+      winget/
+      windows_update/
+      drivers/
+      registry/
+      cleanup/
+      security/
+      network/
+      backup/
+      tweaks/
+      ai_assistant/
+      settings/
+
+    ui/
+      main_window/
+      navigation/
+      dialogs/
+      notifications/
+      tables/
+      widgets/
+      themes/
+      resources/
+
+    resources/
+      icons/
+      translations/
+      styles/
+
+tests/
+  unit/
+  integration/
+  ui/
+  fixtures/
+
+docs/
+  architecture/
+  phases/
+  adr/
+  operations/
+  release/
+
+scripts/
+  development/
+  build/
+  release/
+  windows/
+
+config/
+
+The final exact structure may differ if the existing repository already has a strong architecture, but every deviation must be explained in an Architecture Decision Record.
+
+==================================================
+PERMANENT PROJECT FILES
+==================================================
+
+Create and maintain:
+
+AGENTS.md
+
+docs/PROJECT_CONTRACT.md
+
+docs/ARCHITECTURE.md
+
+docs/SECURITY_MODEL.md
+
+docs/TESTING_STRATEGY.md
+
+docs/PRIVILEGE_MODEL.md
+
+docs/MODULE_LIFECYCLE.md
+
+docs/ERROR_HANDLING.md
+
+docs/DEFINITION_OF_DONE.md
+
+docs/PROGRESS.md
+
+docs/CHANGELOG.md
+
+docs/adr/
+
+Each future phase must read these files before modifying code.
+
+AGENTS.md must instruct every future AI coding agent to:
+
+- Inspect before editing.
+- Preserve existing working behavior.
+- Never rewrite unrelated files.
+- Never remove tests to make builds pass.
+- Never silence exceptions without logging.
+- Never use empty except blocks.
+- Never hide failed commands.
+- Never invent successful results.
+- Never create fake UI controls.
+- Never hardcode machine-specific paths.
+- Never store secrets in source code.
+- Never run destructive operations without confirmation.
+- Never perform administrator operations through normal UI code.
+- Use typed service interfaces.
+- Add tests for every new behavior.
+- Update documentation and progress files.
+- Stop when the requested phase is complete.
+
+==================================================
+ARCHITECTURAL RULES
+==================================================
+
+Establish the following permanent boundaries:
+
+1. UI layer
+
+The UI displays state and sends user intents.
+
+It must not directly call PowerShell, subprocess, winreg, psutil, WMI, COM, or pywin32.
+
+2. View-model layer
+
+View-models coordinate user intent, validation, asynchronous tasks, and state.
+
+They must not contain raw Windows command strings.
+
+3. Application/service layer
+
+Services implement use cases.
+
+Examples:
+
+- Query system information
+- Start a Windows service
+- Stop a process
+- Scan cleanup locations
+- Install a Winget package
+
+4. Infrastructure layer
+
+Infrastructure adapters communicate with Windows APIs, PowerShell, the registry, Winget, filesystem, or operating-system commands.
+
+5. Domain layer
+
+Domain models and business rules must not depend on PySide6.
+
+6. Operation framework
+
+Every state-changing system action must pass through a shared operation framework with:
+
+- Unique operation ID
+- Operation name
+- Risk level
+- Required privileges
+- Preview
+- Validation
+- User confirmation
+- Execution
+- Structured result
+- Audit record
+- Rollback metadata where possible
+- Cancellation when supported
+
+==================================================
+RISK CLASSIFICATION
+==================================================
+
+Create a central risk model:
+
+READ_ONLY
+
+LOW
+
+MODERATE
+
+HIGH
+
+CRITICAL
+
+Examples:
+
+READ_ONLY:
+- Read system information
+- List processes
+- List services
+- Read registry values
+
+LOW:
+- Flush DNS
+- Empty a selected temporary directory after scanning
+
+MODERATE:
+- Stop a non-critical service
+- Disable a startup entry
+- Uninstall a normal application
+
+HIGH:
+- Modify protected registry locations
+- Disable security controls
+- Remove system applications
+- Install drivers
+- Change update policies
+
+CRITICAL:
+- Disable core security protections
+- Delete protected system files
+- Modify boot configuration
+- Disable essential Windows services
+
+Critical operations must be blocked by default unless explicitly supported by a reviewed advanced-mode policy.
+
+==================================================
+ERROR MODEL
+==================================================
+
+Create typed application errors, including:
+
+- UnsupportedPlatformError
+- PermissionDeniedError
+- ElevationRequiredError
+- ValidationError
+- OperationCancelledError
+- OperationTimeoutError
+- WindowsApiError
+- PowerShellExecutionError
+- CommandExecutionError
+- RegistryOperationError
+- ServiceOperationError
+- ProcessOperationError
+- WingetOperationError
+- UpdateOperationError
+- ConfigurationError
+- PersistenceError
+- NetworkOperationError
+- FeatureUnavailableError
+
+Every error shown to the user must include:
+
+- Human-readable title
+- Human-readable explanation
+- Suggested next action
+- Technical details that can be expanded
+- Correlation ID linking it to logs
+
+Do not expose secrets, tokens, or sensitive command arguments in UI errors.
+
+==================================================
+LOGGING
+==================================================
+
+Implement structured logging with:
+
+- Rotating file logs
+- Console logs in development
+- Correlation IDs
+- Operation IDs
+- Module names
+- Severity levels
+- Exception traces
+- Log redaction
+- Configurable log level
+- Separate audit log for system-changing operations
+
+Default log location should use an appropriate Windows application-data directory.
+
+Do not write logs into the installation directory.
+
+==================================================
+CONFIGURATION
+==================================================
+
+Implement typed configuration for:
+
+- Application settings
+- UI settings
+- Theme
+- Language
+- Logging
+- Feature flags
+- AI provider configuration
+- Update channel
+- Advanced-mode state
+- User confirmation preferences where safe
+
+Configuration must:
+
+- Have versioned schemas
+- Validate on startup
+- Recover from corrupt user configuration
+- Preserve a backup before migration
+- Never silently discard user settings
+- Never contain API keys in plain logs
+
+==================================================
+THREADING AND ASYNCHRONOUS WORK
+==================================================
+
+The UI must never freeze during:
+
+- System scans
+- Process refresh
+- Service refresh
+- Winget operations
+- Windows Update checks
+- Driver scans
+- Cleanup scans
+- Network diagnostics
+- AI responses
+
+Create a shared task execution abstraction.
+
+Use Qt signals and slots correctly.
+
+Support:
+
+- Progress reporting
+- Cancellation
+- Timeouts
+- Error propagation
+- Task lifecycle state
+- Prevention of duplicate conflicting tasks
+- Safe shutdown
+
+Do not update Qt widgets directly from worker threads.
+
+==================================================
+MODULE SYSTEM
+==================================================
+
+Create a module contract supporting:
+
+- Module ID
+- Display name
+- Navigation metadata
+- Icon reference
+- Required permissions
+- Required platform features
+- Feature flag
+- View factory
+- View-model factory
+- Services registration
+- Lifecycle hooks
+- Availability status
+- Health status
+
+Modules must be independently registered.
+
+The main application must not contain a giant if/else block for all modules.
+
+==================================================
+TESTING FOUNDATION
+==================================================
+
+Configure:
+
+- pytest
+- pytest-qt
+- unit tests
+- integration-test markers
+- Windows-only markers
+- administrator-required markers
+- test fixtures
+- mock infrastructure adapters
+- temporary directories
+- deterministic configuration tests
+- logging tests
+- platform detection tests
+
+Tests must never modify the developer's actual registry, services, startup entries, firewall, update settings, or system files.
+
+Real system-changing integration tests must require:
+
+- Explicit environment variable
+- Windows environment
+- Administrator privileges
+- Isolated test target
+- Clear cleanup process
+
+==================================================
+QUALITY COMMANDS
+==================================================
+
+Provide documented commands for:
+
+- Install development dependencies
+- Run application
+- Run Ruff
+- Run mypy
+- Run unit tests
+- Run UI tests
+- Run Windows integration tests
+- Run coverage
+- Build documentation
+- Build production package
+
+Create scripts that fail with non-zero exit codes when checks fail.
+
+==================================================
+PHASE COMPLETION REQUIREMENTS
+==================================================
+
+Phase 0 is complete only when:
+
+- Repository audit is documented.
+- Architecture foundation exists.
+- AGENTS.md exists.
+- Project contract exists.
+- Dependency and tooling configuration exists.
+- The application package imports correctly.
+- Platform detection works.
+- Logging initializes correctly.
+- Configuration loads correctly.
+- Dependency container can initialize.
+- Module registry can initialize.
+- Test foundation runs.
+- Ruff passes.
+- mypy passes for the new foundation.
+- Unit tests pass.
+- No fake system data exists.
+- No empty nonfunctional buttons exist.
+- docs/PROGRESS.md is updated.
+- docs/phases/phase_00_report.md is created.
+
+The phase report must contain:
+
+- Files created
+- Files modified
+- Architectural decisions
+- Tests executed
+- Test results
+- Known limitations
+- Deferred work
+- Confirmation that Phase 1 was not started
+
+Stop after Phase 0.
+```
+
+---
+
+# Prompt 1 — Application Shell, Navigation, Module Loading, and State Management
+
+```text
+Continue the existing Windows Control Center repository.
+
+This is Phase 1.
+
+Read these files before doing anything:
+
+- AGENTS.md
+- docs/PROJECT_CONTRACT.md
+- docs/ARCHITECTURE.md
+- docs/SECURITY_MODEL.md
+- docs/TESTING_STRATEGY.md
+- docs/DEFINITION_OF_DONE.md
+- docs/PROGRESS.md
+- docs/phases/phase_00_report.md
+
+Do not recreate the project.
+
+Do not replace the existing architecture.
+
+Do not modify unrelated files.
+
+Your goal is to implement the production-quality application shell, main window, navigation system, application lifecycle, module loading, global notifications, task status, and persistent UI state.
+
+==================================================
+MANDATORY PHASE PROTOCOL
+==================================================
+
+Before editing:
+
+1. Audit the current Phase 0 implementation.
+2. Verify all Phase 0 checks still pass.
+3. Identify integration risks.
+4. Write:
+
+docs/phases/phase_01_plan.md
+
+5. Present the plan.
+6. Wait for:
+
+APPROVE PHASE 1
+
+After approval, implement and test the phase.
+
+Do not begin Phase 2.
+
+==================================================
+APPLICATION STARTUP
+==================================================
+
+Implement a clear startup flow:
+
+1. Initialize early logging.
+2. Detect supported platform.
+3. Load and validate configuration.
+4. Apply high-DPI settings.
+5. Initialize translations.
+6. Initialize theme.
+7. Build dependency container.
+8. Discover and register modules.
+9. Validate module dependencies.
+10. Create main window.
+11. Restore safe window state.
+12. Start background health checks.
+13. Show the application.
+14. Record startup completion.
+
+Handle startup failures with a dedicated startup error window.
+
+The startup error window must provide:
+
+- Clear explanation
+- Correlation ID
+- Open logs folder
+- Copy diagnostic information
+- Exit application
+
+==================================================
+MAIN WINDOW
+==================================================
+
+Create a modern Qt Widgets main window with:
+
+- Custom application header
+- Left sidebar navigation
+- Main content area
+- Optional contextual right panel
+- Bottom status area
+- Global notification area
+- Global background-task indicator
+- Connection/status indicators where relevant
+- Window controls compatible with Windows
+- Minimum usable window size
+- Correct maximized behavior
+- Multi-monitor-safe restore behavior
+- High-DPI support
+
+Do not implement fragile custom native window decorations unless required.
+
+Prefer reliable Windows behavior over unnecessary visual complexity.
+
+==================================================
+NAVIGATION
+==================================================
+
+Create navigation entries for:
+
+- Home
+- System Information
+- Services
+- Startup Apps
+- Task Manager
+- Installed Software
+- Winget
+- Windows Update
+- Drivers
+- Registry
+- Cleanup
+- Security
+- Network
+- Backup
+- Tweaks
+- AI Assistant
+- Settings
+
+Requirements:
+
+- Navigation is populated from the module registry.
+- Navigation supports module groups.
+- Current page is clearly selected.
+- Keyboard navigation works.
+- Tooltips exist for collapsed navigation.
+- Sidebar can collapse and expand.
+- Sidebar state persists.
+- Navigation does not recreate expensive pages unnecessarily.
+- Lazy loading is allowed.
+- Module initialization failures must not crash the entire application.
+- Unavailable modules must display a clear availability state.
+- Do not display functional-looking controls for unimplemented modules.
+
+For modules that will be implemented in later phases, use a deliberate unavailable-module view containing:
+
+- Module name
+- “Scheduled for a later implementation phase”
+- Required phase number
+- No fake action buttons
+- No fake data
+
+==================================================
+APPLICATION STATE
+==================================================
+
+Create a typed application-state system covering:
+
+- Active module
+- Navigation state
+- Current theme
+- Window geometry
+- Window state
+- Running background tasks
+- Global notifications
+- Administrator/elevation status
+- Advanced-mode status
+- Application health
+- Module health
+- Offline/online status where relevant
+
+Avoid unrestricted mutable global state.
+
+Use explicit state stores or services registered in the dependency container.
+
+==================================================
+GLOBAL NOTIFICATIONS
+==================================================
+
+Implement reusable notifications:
+
+- Information
+- Success
+- Warning
+- Error
+- Progress
+- Persistent action-required notification
+
+Notifications must support:
+
+- Title
+- Message
+- Timestamp
+- Module origin
+- Correlation ID
+- Optional safe action
+- Dismissal
+- Automatic timeout for suitable notification types
+- Accessibility labels
+
+Do not use modal dialogs for every minor message.
+
+==================================================
+GLOBAL TASK EXPERIENCE
+==================================================
+
+Implement a shared UI for background tasks:
+
+- Task name
+- Current status
+- Progress
+- Start time
+- Module
+- Cancel action when supported
+- Error details
+- Completion status
+
+Closing the main window while operations are running must trigger a safe shutdown decision.
+
+The application must not terminate in the middle of a dangerous operation without warning.
+
+==================================================
+LIFECYCLE
+==================================================
+
+Implement:
+
+- Clean startup
+- Clean shutdown
+- Module shutdown hooks
+- Background-task cancellation
+- Log flush
+- Configuration persistence
+- Safe restoration of window state
+- Crash marker or unclean-shutdown detection
+- Optional recovery message on next launch
+
+==================================================
+SETTINGS PAGE FOUNDATION
+==================================================
+
+Implement only foundational application settings in this phase:
+
+- Theme selection
+- System/light/dark theme
+- Language-ready selector
+- Start minimized option
+- Confirm before exiting with active tasks
+- Log level in advanced settings
+- Open logs directory
+- Reset UI layout
+- Application version information
+
+Do not implement future module-specific settings yet.
+
+==================================================
+UI TESTS
+==================================================
+
+Add tests for:
+
+- Application startup
+- Main-window creation
+- Navigation rendering
+- Navigation selection
+- Sidebar collapsing
+- Safe state restoration
+- Corrupt window-state recovery
+- Notification behavior
+- Unavailable-module behavior
+- Module initialization failure isolation
+- Settings persistence
+- Safe shutdown with and without active tasks
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 1 is complete only when:
+
+- Application starts on a supported Windows environment.
+- Unsupported platforms fail clearly.
+- Main window is functional.
+- Navigation is driven by registered modules.
+- UI state persists safely.
+- Notifications work.
+- Background-task display works.
+- No page contains fake metrics.
+- No page contains nonfunctional action buttons.
+- Phase 0 tests still pass.
+- Ruff passes.
+- mypy passes.
+- New unit and UI tests pass.
+- docs/PROGRESS.md is updated.
+- docs/phases/phase_01_report.md exists.
+
+Stop after Phase 1.
+```
+
+---
+
+# Prompt 2 — Complete UI/UX Design System and Dashboard Foundation
+
+```text
+Continue the Windows Control Center repository.
+
+This is Phase 2.
+
+Read all permanent project documents and the reports for Phase 0 and Phase 1.
+
+Do not rebuild the application shell.
+
+Do not change architectural boundaries.
+
+Your goal is to create the complete reusable visual design system and implement the Home dashboard using real system data interfaces.
+
+Before editing:
+
+1. Verify previous tests.
+2. Audit visual inconsistencies.
+3. Write docs/phases/phase_02_plan.md.
+4. Present the plan.
+5. Wait for:
+
+APPROVE PHASE 2
+
+==================================================
+DESIGN DIRECTION
+==================================================
+
+The application should feel like a professional Windows utility, not a generic website placed inside a desktop window.
+
+Use:
+
+- Clear information hierarchy
+- Compact but readable layouts
+- Professional spacing
+- Consistent controls
+- Strong table readability
+- Native-feeling interactions
+- Dark and light themes
+- High-DPI-safe icons
+- Accessible contrast
+- Clear destructive-action styling
+- Minimal unnecessary animation
+
+Avoid:
+
+- Oversized marketing cards
+- Excessive gradients
+- Glass effects that reduce readability
+- Tiny low-contrast text
+- Random component styles
+- Emoji as primary interface icons
+- Website-style responsive behavior that breaks desktop workflows
+
+==================================================
+DESIGN TOKENS
+==================================================
+
+Create centralized tokens for:
+
+- Spacing
+- Border radius
+- Typography
+- Control heights
+- Icon sizes
+- Shadows
+- Semantic colors
+- Risk levels
+- Status levels
+- Table density
+- Animation duration
+
+Do not hardcode styling independently in every module.
+
+==================================================
+REUSABLE COMPONENTS
+==================================================
+
+Implement reusable components for:
+
+- Page header
+- Section header
+- Metric card
+- Status card
+- Risk badge
+- Health badge
+- Filter bar
+- Search field
+- Sortable table
+- Empty state
+- Loading state
+- Error state
+- Partial-data state
+- Permission-required state
+- Unsupported-feature state
+- Confirmation dialog
+- Operation preview dialog
+- Operation-result dialog
+- Expandable technical details
+- Progress display
+- Inline warning
+- Setting row
+- Key/value information panel
+- Copyable value
+- Refresh control
+- Last-updated indicator
+
+Components must be keyboard accessible.
+
+==================================================
+TABLE SYSTEM
+==================================================
+
+Create a production table system suitable for:
+
+- Processes
+- Services
+- Installed software
+- Startup applications
+- Network connections
+- Updates
+- Drivers
+
+Required capabilities:
+
+- Sorting
+- Search
+- Filtering
+- Column visibility
+- Resizable columns
+- Persistent column widths
+- Row selection
+- Multi-selection where safe
+- Context menu
+- Loading state
+- Empty state
+- Error state
+- Large dataset performance
+- Copy selected values
+- Export visible data to CSV where appropriate
+
+Do not create a completely different table implementation for every module.
+
+==================================================
+THEME SYSTEM
+==================================================
+
+Implement:
+
+- System theme
+- Light theme
+- Dark theme
+- Runtime switching
+- Persistent selection
+- Correct icon variation
+- Semantic colors in both themes
+- High-contrast-safe state presentation
+
+The selected theme must apply without restarting the application.
+
+==================================================
+HOME DASHBOARD
+==================================================
+
+Implement the Home dashboard using read-only service interfaces.
+
+Display:
+
+- Windows edition and build
+- Device name
+- Activation state when safely available
+- Current user
+- Administrator status
+- CPU name
+- Current CPU usage
+- GPU names
+- Current GPU usage when reliably available
+- Installed RAM
+- Current RAM usage
+- Disk volumes and usage
+- Primary network adapter
+- Current upload/download rate
+- Battery status on supported devices
+- System uptime
+- Security summary
+- Pending update summary
+- Application health
+- Recent completed operations
+
+Requirements:
+
+- No fake values.
+- Unknown values must display “Unavailable” with a reason.
+- Do not display zero as a substitute for unavailable data.
+- Every section must have a refresh timestamp.
+- Individual sections may fail without breaking the dashboard.
+- Expensive data should load asynchronously.
+- The dashboard must remain responsive.
+- Current rates must use controlled sampling rather than blocking loops.
+
+Temperatures:
+
+- Display temperatures only if a reliable installed provider exposes them.
+- Do not fabricate CPU or GPU temperatures.
+- If unavailable, explain that Windows does not expose the value through the current provider.
+
+GPU metrics:
+
+- Use a provider abstraction.
+- Support safe fallbacks.
+- Do not depend on NVIDIA-only behavior for the entire dashboard.
+
+==================================================
+RESPONSIVE DESKTOP LAYOUT
+==================================================
+
+Support common desktop sizes:
+
+- 1280×720 minimum usable target
+- 1366×768
+- 1920×1080
+- 2560×1440
+- High-DPI scaling
+
+The dashboard must avoid:
+
+- Clipped labels
+- Overlapping cards
+- Horizontal overflow caused by fixed widths
+- Tiny unreadable panels
+- Invisible actions
+
+==================================================
+ACCESSIBILITY
+==================================================
+
+Implement:
+
+- Keyboard focus visibility
+- Logical tab order
+- Accessible names
+- Tooltips for icon-only buttons
+- Non-color-only status indicators
+- Scalable text where practical
+- Screen-reader-friendly labels where Qt supports them
+
+==================================================
+TESTING
+==================================================
+
+Add tests for:
+
+- Themes
+- Theme persistence
+- Token loading
+- Table sorting
+- Table filtering
+- Table state persistence
+- Loading states
+- Error states
+- Partial dashboard failures
+- Unavailable metrics
+- Dashboard refresh
+- DPI-safe sizing logic
+- No fake fallback values
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 2 is complete only when:
+
+- Design system is reusable.
+- Home dashboard uses real provider interfaces.
+- Missing values are represented honestly.
+- Dark and light themes work.
+- Tables provide consistent behavior.
+- UI remains responsive.
+- Previous tests still pass.
+- Ruff passes.
+- mypy passes.
+- UI tests pass.
+- docs/phases/phase_02_report.md exists.
+- docs/PROGRESS.md is updated.
+
+Stop after Phase 2.
+```
+
+---
+
+# Prompt 3 — Windows Core Integration, System Information, Permissions, and Safe Operations
+
+```text
+Continue the existing project.
+
+This is Phase 3.
+
+Read all project rules and previous phase reports.
+
+Your goal is to implement the shared Windows integration layer, system-information providers, privilege detection, administrator elevation flow, PowerShell execution service, command execution service, operation framework, audit history, and the complete System Information module.
+
+Before editing:
+
+- Verify all previous quality checks.
+- Write docs/phases/phase_03_plan.md.
+- Present the plan.
+- Wait for APPROVE PHASE 3.
+
+==================================================
+WINDOWS PLATFORM CAPABILITIES
+==================================================
+
+Implement a typed Windows capability service that detects:
+
+- Windows version
+- Windows build
+- Edition
+- Architecture
+- Administrator status
+- PowerShell availability
+- Winget availability
+- WMI/CIM availability
+- Required Windows services
+- Windows Update API availability
+- Defender availability
+- Firewall availability
+- BitLocker command availability
+- TPM query availability
+- Secure Boot query availability
+- Restore Point capability
+
+Feature modules must query this capability service instead of assuming functionality exists.
+
+==================================================
+COMMAND EXECUTION SERVICE
+==================================================
+
+Create a controlled command execution service with:
+
+- Executable allowlist or typed command definitions
+- Argument list execution without unsafe shell concatenation
+- Timeout
+- Cancellation
+- Exit code
+- Standard output
+- Standard error
+- Start and finish timestamps
+- Correlation ID
+- Sensitive-argument redaction
+- Encoding handling
+- Process-tree termination where safe
+- Structured errors
+
+Never use shell=True unless a documented, reviewed operation absolutely requires it.
+
+Never construct commands from unvalidated user input.
+
+==================================================
+POWERSHELL SERVICE
+==================================================
+
+Create a dedicated PowerShell service with:
+
+- PowerShell executable discovery
+- Script-file or encoded-script execution
+- Structured JSON output
+- Timeout
+- Cancellation
+- Execution policy handling without permanently weakening machine policy
+- Error-stream capture
+- Safe argument escaping
+- Script hashing for audit logs
+- Reusable script resources
+- Administrator requirement metadata
+
+PowerShell scripts must not be scattered through UI classes.
+
+Store reviewed scripts in a dedicated infrastructure directory.
+
+==================================================
+PRIVILEGE AND ELEVATION MODEL
+==================================================
+
+Implement:
+
+- Administrator-status detection
+- Operation-level privilege declarations
+- Clear elevation-required UI
+- Restart-as-administrator flow using Windows runas
+- Safe preservation of non-sensitive application state
+- Clear explanation before elevation
+- No automatic elevation on normal startup
+- No repeated elevation loop
+- Detection of elevation cancellation
+
+Read-only features should remain usable without administrator privileges whenever possible.
+
+==================================================
+OPERATION FRAMEWORK
+==================================================
+
+Complete the shared operation framework.
+
+Every state-changing operation must support:
+
+- Validation
+- Capability check
+- Permission check
+- Risk classification
+- Preview
+- Confirmation
+- Optional restore point recommendation
+- Execution
+- Progress
+- Cancellation where valid
+- Result
+- Audit logging
+- Rollback instructions or rollback function when supported
+
+Create an operation history store with:
+
+- Operation ID
+- Date
+- User
+- Module
+- Action
+- Target
+- Risk
+- Result
+- Duration
+- Elevation status
+- Rollback availability
+- Error correlation ID
+
+Do not store secrets or sensitive command arguments.
+
+==================================================
+SYSTEM INFORMATION PROVIDERS
+==================================================
+
+Implement reliable providers for:
+
+- Operating system
+- Device
+- CPU
+- Memory
+- GPU inventory
+- Disk inventory
+- Storage volumes
+- Network adapters
+- Battery
+- Uptime
+- BIOS/UEFI
+- Motherboard
+- Secure Boot status
+- TPM status
+- Virtualization status
+- Logged-in user
+- Administrator status
+- Windows activation status when safely retrievable
+
+Use multiple small providers rather than one giant provider.
+
+Each provider must distinguish:
+
+- Supported and available
+- Supported but unavailable
+- Permission denied
+- Provider error
+- Unsupported
+
+==================================================
+SYSTEM INFORMATION MODULE
+==================================================
+
+Build the complete System Information page.
+
+Include:
+
+- Overview
+- Operating System
+- Hardware
+- Storage
+- Network Adapters
+- Firmware and Security
+- Raw technical details
+
+Allow:
+
+- Refresh
+- Copy individual fields
+- Copy complete report
+- Export report to JSON
+- Export human-readable report
+- Open relevant Windows settings where safe
+
+Do not expose license keys or secrets.
+
+==================================================
+PERFORMANCE SAMPLING
+==================================================
+
+Implement a shared sampling service for:
+
+- CPU usage
+- Memory usage
+- Disk throughput
+- Network throughput
+- Process usage
+- GPU usage when supported
+
+Requirements:
+
+- Configurable sampling interval
+- No blocking UI thread
+- Bounded history
+- Clean start/stop lifecycle
+- Avoid duplicate samplers
+- Backpressure if UI cannot keep up
+- Unit-testable calculations
+
+==================================================
+TESTING
+==================================================
+
+Test:
+
+- Capability detection
+- Unsupported capability handling
+- Command timeout
+- Command cancellation
+- PowerShell error parsing
+- Argument safety
+- Elevation cancellation
+- Read-only operation behavior
+- Audit records
+- Provider partial failures
+- System-information export
+- Sampling calculations
+- No UI-thread blocking
+
+Real Windows integration tests must remain safely isolated.
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 3 is complete only when:
+
+- System Information module is functional.
+- Windows capability detection is reliable.
+- Elevation flow works.
+- Command and PowerShell execution are centralized.
+- Operation audit history works.
+- No UI class executes raw system commands.
+- Previous tests pass.
+- Ruff passes.
+- mypy passes.
+- Windows integration tests pass where available.
+- docs/phases/phase_03_report.md exists.
+
+Stop after Phase 3.
+```
+
+---
+
+# Prompt 4 — Services, Startup Applications, and Task Manager
+
+```text
+Continue Windows Control Center.
+
+This is Phase 4.
+
+Read all permanent documents and previous reports.
+
+Your goal is to implement three complete production modules:
+
+1. Windows Services
+2. Startup Applications
+3. Task Manager
+
+Before implementation:
+
+- Verify previous phases.
+- Write docs/phases/phase_04_plan.md.
+- Present the plan.
+- Wait for APPROVE PHASE 4.
+
+==================================================
+WINDOWS SERVICES MODULE
+==================================================
+
+Implement service inventory using a typed Windows service adapter.
+
+Display:
+
+- Service name
+- Display name
+- Description
+- Current state
+- Startup type
+- Process ID when available
+- Account
+- Dependencies
+- Dependent services
+- Executable path
+- Delayed automatic status
+- Service type
+- Risk classification
+- Last refresh time
+
+Support:
+
+- Search
+- Filter by state
+- Filter by startup type
+- Filter by risk
+- Sort columns
+- Refresh
+- Start
+- Stop
+- Restart
+- Pause and continue when supported
+- Change startup type
+- Open service properties
+- Copy details
+- Export visible list
+
+Safety requirements:
+
+- Maintain a reviewed list of essential Windows services.
+- Clearly label system-critical services.
+- Block disabling known critical services in normal mode.
+- Warn about dependency impact.
+- Show affected dependent services.
+- Require confirmation for changes.
+- Refresh actual state after every operation.
+- Never report success based only on command exit.
+- Verify the final service state.
+- Handle pending start and pending stop states.
+- Use operation timeouts.
+- Do not freeze the UI.
+
+Do not advertise a service as safe merely because it is currently stopped.
+
+==================================================
+STARTUP APPLICATIONS MODULE
+==================================================
+
+Discover startup entries from supported sources, including:
+
+- HKCU Run
+- HKCU RunOnce
+- HKLM Run
+- HKLM RunOnce
+- 32-bit registry views
+- 64-bit registry views
+- Current-user Startup folder
+- All-users Startup folder
+- Scheduled tasks configured for logon where safely queryable
+- Supported startup approval records
+
+Create a normalized startup-entry domain model.
+
+Display:
+
+- Application name
+- Source
+- Command
+- Publisher when available
+- File path
+- Enabled state
+- Scope
+- User
+- Digital-signature status when available
+- Estimated impact where actual Windows impact is unavailable
+- Risk information
+- Missing-file warning
+
+Support:
+
+- Search
+- Filter by source
+- Filter by enabled state
+- Enable
+- Disable
+- Open file location
+- View properties
+- Copy command
+- Export list
+
+Disabling entries must be reversible.
+
+Never delete startup entries as the default disable behavior.
+
+Preserve:
+
+- Original location
+- Original value
+- Original command
+- Original enabled state
+- Backup metadata
+
+Clearly distinguish measured startup impact from estimated impact.
+
+Do not invent High, Medium, or Low impact without a documented calculation.
+
+==================================================
+TASK MANAGER MODULE
+==================================================
+
+Implement a process-management module using psutil and Windows-specific adapters where needed.
+
+Display:
+
+- Process name
+- PID
+- User
+- CPU usage
+- Memory usage
+- Disk activity when available
+- Network activity when reliably attributable
+- GPU usage when reliably available
+- Status
+- Start time
+- Executable path
+- Command line subject to permission
+- Publisher/signature where available
+- Parent process
+- Child count
+- Elevation/integrity information when available
+
+Support:
+
+- Search
+- Sorting
+- Filtering
+- Refresh-rate selection
+- Pause display updates
+- Process details
+- Process tree
+- Open file location
+- Copy details
+- End process
+- End process tree
+- Request graceful termination first where supported
+- Force termination as a separate confirmed action
+- Export process list
+
+Safety requirements:
+
+- Protect the Windows Control Center process.
+- Protect critical Windows processes.
+- Warn when ending processes belonging to another user.
+- Require elevation when necessary.
+- Verify whether the process ended.
+- Handle processes disappearing during refresh.
+- Handle access denied without breaking the table.
+- Do not allow PID reuse to target the wrong process; verify creation time.
+- Avoid uncontrolled polling.
+- Ensure old samples do not leak memory.
+
+==================================================
+DETAIL PANELS
+==================================================
+
+Create reusable detail panels for services, startup entries, and processes.
+
+Details must load asynchronously if expensive.
+
+==================================================
+TESTING
+==================================================
+
+Add unit and UI tests for:
+
+- Service normalization
+- Service filters
+- Critical-service protection
+- Service state verification
+- Startup-source normalization
+- Reversible startup disabling
+- Missing startup targets
+- Process refresh
+- PID reuse protection
+- Protected-process behavior
+- Access-denied handling
+- Cancellation and timeout
+- Partial-row data
+- Large process lists
+- UI responsiveness
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 4 is complete only when:
+
+- Services are listed and safely manageable.
+- Startup entries are listed and reversibly manageable.
+- Processes are listed and safely manageable.
+- Destructive actions use the operation framework.
+- Final states are verified.
+- Critical targets are protected.
+- No fake startup-impact values exist.
+- Previous phases remain functional.
+- All quality checks pass.
+- docs/phases/phase_04_report.md exists.
+
+Stop after Phase 4.
+```
+
+---
+
+# Prompt 5 — Installed Software, Winget, Windows Update, and Drivers
+
+```text
+Continue the project.
+
+This is Phase 5.
+
+Implement the following modules:
+
+- Installed Software
+- Winget
+- Windows Update
+- Drivers
+
+Read all previous project documentation first.
+
+Before editing:
+
+- Verify existing tests.
+- Audit available Windows providers.
+- Write docs/phases/phase_05_plan.md.
+- Present the plan.
+- Wait for APPROVE PHASE 5.
+
+==================================================
+INSTALLED SOFTWARE
+==================================================
+
+Discover installed software from reliable Windows sources, including:
+
+- HKLM 64-bit uninstall registry
+- HKLM 32-bit uninstall registry
+- HKCU uninstall registry
+- Supported packaged-app inventory
+- Winget inventory where available
+
+Normalize duplicate entries carefully.
+
+Display:
+
+- Name
+- Version
+- Publisher
+- Installation date when trustworthy
+- Estimated or reported size
+- Installation source
+- Architecture
+- Scope
+- Install location
+- Uninstall availability
+- Silent uninstall availability when explicitly known
+- Winget package ID when matched
+
+Do not treat missing size as zero.
+
+Support:
+
+- Search
+- Filter
+- Sort
+- Application details
+- Open install location
+- Copy information
+- Export list
+- Standard uninstall
+- Winget uninstall when appropriate
+
+Safety:
+
+- Parse uninstall commands safely.
+- Do not silently add flags to unknown uninstallers.
+- Show the exact intended operation in a safe preview.
+- Require confirmation.
+- Handle external uninstallers that remain open.
+- Refresh the installed-software list after completion.
+- Verify whether the product remains installed.
+
+==================================================
+WINGET MODULE
+==================================================
+
+Detect Winget availability and version.
+
+Implement:
+
+- Package search
+- Package details
+- Installed packages
+- Available upgrades
+- Sources
+- Install
+- Upgrade
+- Uninstall
+- Multiple-operation queue
+- Progress
+- Cancellation where supported
+- Queue retry
+- Operation history
+
+Each queued item must show:
+
+- Package ID
+- Package name
+- Requested action
+- Source
+- Version
+- Status
+- Progress
+- Start time
+- Result
+- Error details
+
+Security requirements:
+
+- Use package IDs rather than ambiguous names.
+- Show package source.
+- Avoid accepting agreements silently unless the user explicitly approves.
+- Do not run arbitrary installer URLs.
+- Do not infer successful installation from exit code alone.
+- Verify final installed state.
+- Handle Winget source failures separately.
+- Protect against duplicate queue entries.
+
+==================================================
+WINDOWS UPDATE MODULE
+==================================================
+
+Implement capability-based Windows Update integration.
+
+Features:
+
+- Check for updates
+- List pending updates
+- Update title
+- Category
+- KB number
+- Download size when available
+- Restart requirement
+- Security classification
+- Download status
+- Install status
+- Last successful check
+- Last successful installation
+- Update history
+- Pause-update status
+- Open native Windows Update settings
+
+State-changing actions:
+
+- Download selected updates if supported
+- Install selected updates if supported
+- Install all suitable updates
+- Pause updates only through supported Windows settings or policy interfaces
+- Resume updates
+- Schedule restart reminder inside the application
+- Detect restart required
+
+Requirements:
+
+- Never claim that updates were installed without verification.
+- Never weaken update policies to force functionality.
+- Clearly report when a required Windows API or service is unavailable.
+- Separate scanning, downloading, installing, and restart-required states.
+- Handle long-running operations asynchronously.
+- Prevent application shutdown during critical installation unless safely cancellable.
+- Do not promise cancellation after Windows has entered a non-cancellable update stage.
+
+==================================================
+DRIVERS MODULE
+==================================================
+
+Implement driver and device inventory using supported Windows device sources.
+
+Display:
+
+- Device name
+- Device class
+- Manufacturer
+- Driver provider
+- Driver version
+- Driver date
+- Device status
+- Hardware ID
+- Instance ID
+- Signed-driver status when available
+- Problem code
+- Restart requirement
+- Available update status when reliably reported
+
+Include categories:
+
+- Display adapters
+- Audio
+- Network
+- Wi-Fi
+- Bluetooth
+- Chipset and system devices
+- Storage controllers
+- USB
+- Other devices with problems
+
+Support:
+
+- Search
+- Filter
+- Device details
+- Copy identifiers
+- Open Device Manager
+- Open Windows Update
+- Rescan devices when safely supported
+- Export report
+
+Driver-update policy:
+
+- Do not scrape random driver-download websites.
+- Do not automatically download drivers from unknown sources.
+- Prefer Windows Update, Winget-supported vendor applications, or explicit official vendor providers.
+- Show provenance before any installation.
+- Treat driver installation as a high-risk operation.
+- Recommend a restore point before driver installation.
+- Require administrator privileges.
+- Require explicit confirmation.
+- Verify device state afterward.
+- Record restart requirement.
+
+If reliable automatic driver installation cannot be implemented through supported sources, provide honest inventory and guided official update actions rather than fake installation buttons.
+
+==================================================
+TESTING
+==================================================
+
+Test:
+
+- Software inventory normalization
+- Duplicate handling
+- Missing fields
+- Safe uninstall parsing
+- Winget JSON/text parsing
+- Winget queue behavior
+- Winget failure handling
+- Update-state transitions
+- Restart-required state
+- Driver normalization
+- Device-problem handling
+- Provider unavailability
+- Long operation cancellation
+- Final-state verification
+- No false success messages
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 5 is complete only when:
+
+- Installed Software is functional.
+- Winget is functional where available.
+- Windows Update accurately represents capability and state.
+- Driver inventory is functional.
+- Driver updates are limited to trustworthy providers.
+- All state changes are audited.
+- All previous tests continue to pass.
+- Ruff and mypy pass.
+- docs/phases/phase_05_report.md exists.
+
+Stop after Phase 5.
+```
+
+---
+
+# Prompt 6 — Network, Security, Registry, Backup, and Restore Points
+
+```text
+Continue Windows Control Center.
+
+This is Phase 6.
+
+Implement:
+
+- Network
+- Security
+- Registry
+- Backup
+- Restore Point support
+
+Read all permanent rules and prior phase reports.
+
+Before editing:
+
+- Verify current quality checks.
+- Write docs/phases/phase_06_plan.md.
+- Present the plan.
+- Wait for APPROVE PHASE 6.
+
+==================================================
+NETWORK MODULE
+==================================================
+
+Display:
+
+- Network adapters
+- Adapter state
+- IPv4 addresses
+- IPv6 addresses
+- MAC address
+- Gateway
+- DNS servers
+- DHCP state
+- Link speed
+- Current upload rate
+- Current download rate
+- Public IP only through an optional, clearly identified external lookup
+- Active TCP connections
+- Active UDP endpoints
+- Listening ports
+- Owning process where permissions allow
+- Wi-Fi information where supported
+
+Tools:
+
+- Ping
+- DNS lookup
+- Traceroute
+- Port-connectivity test
+- Flush DNS
+- Release DHCP lease
+- Renew DHCP lease
+- Open network settings
+- Copy diagnostic report
+- Export connection list
+
+Safety:
+
+- Validate hosts, addresses, and ports.
+- Do not concatenate raw input into shell commands.
+- Use timeouts.
+- Support cancellation.
+- Restrict maximum diagnostic duration.
+- Clearly label external network requests.
+- Do not expose private addresses in logs unnecessarily.
+- Confirm disruptive network operations.
+
+Do not implement a vulnerability scanner or aggressive port scanner.
+
+==================================================
+SECURITY MODULE
+==================================================
+
+Display status for:
+
+- Microsoft Defender
+- Real-time protection
+- Antivirus signatures
+- Last scan
+- Firewall profiles
+- BitLocker volume status
+- TPM
+- Secure Boot
+- SmartScreen when reliably queryable
+- Windows security services
+- User Account Control configuration
+- Administrator status
+- Pending security updates
+- Device-security summary
+
+Actions may include only supported, reviewed operations such as:
+
+- Open Windows Security
+- Start a supported Defender quick scan
+- Update Defender signatures
+- Open firewall settings
+- Enable a disabled standard firewall profile after confirmation
+- Open BitLocker management
+- Copy security report
+
+Dangerous security weakening must not be offered as one-click normal functionality.
+
+Do not implement buttons that casually disable:
+
+- Defender
+- Firewall
+- SmartScreen
+- UAC
+- Secure Boot
+- TPM
+- Security services
+
+If advanced diagnostic support is included, it must remain read-only unless a separately reviewed policy permits a specific action.
+
+==================================================
+REGISTRY MODULE
+==================================================
+
+Implement a safe registry workspace.
+
+Capabilities:
+
+- Browse supported registry hives
+- Navigate keys
+- View values
+- Search keys and values with limits and cancellation
+- View value type
+- Copy key path
+- Copy value
+- Export selected key
+- Import reviewed .reg backup
+- Create value
+- Edit value
+- Rename value
+- Delete value
+- Create key
+- Delete key
+
+Safety:
+
+- Use a typed registry adapter.
+- Validate hive, path, name, type, and data.
+- Preserve value type.
+- Prevent accidental editing of the wrong registry view.
+- Clearly show 32-bit or 64-bit view.
+- Back up changed keys before modifications.
+- Require confirmation for edits.
+- Require stronger confirmation for deletions.
+- Block or strongly restrict protected high-risk locations in normal mode.
+- Display before-and-after values.
+- Support rollback from generated backup where practical.
+- Never execute registry operations from display strings.
+- Avoid recursively loading the entire registry.
+
+Registry search must be bounded and cancellable.
+
+==================================================
+BACKUP MODULE
+==================================================
+
+Implement:
+
+- Export application settings
+- Import application settings
+- Backup operation history
+- Backup selected registry keys
+- Backup startup-entry state
+- Backup tweak/profile state
+- List backups
+- Validate backup integrity
+- Restore supported backups
+- Delete old application backups with confirmation
+- Open backup folder
+
+Backups must contain:
+
+- Schema version
+- Application version
+- Creation time
+- Machine identifier that does not expose sensitive serial numbers
+- Backup type
+- Included items
+- Integrity hash
+- Restore compatibility metadata
+
+Do not place backups in the installation directory.
+
+==================================================
+RESTORE POINTS
+==================================================
+
+Implement:
+
+- Detect whether System Restore is available
+- Display recent restore points where supported
+- Create a restore point
+- Explain why creation failed
+- Recommend restore points for high-risk operations
+- Open native System Restore interface
+
+Do not claim that a restore point exists until Windows confirms it.
+
+Do not automatically create repeated restore points for every minor operation.
+
+Respect Windows frequency and policy restrictions.
+
+==================================================
+TESTING
+==================================================
+
+Test:
+
+- Host and port validation
+- Diagnostic cancellation
+- Network provider failures
+- Security-state normalization
+- Defender unavailable state
+- Registry view selection
+- Registry type preservation
+- Registry backup before change
+- Registry rollback metadata
+- Bounded registry search
+- Backup schema migration
+- Integrity verification
+- Restore-point failure handling
+- No unauthorized security weakening
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 6 is complete only when:
+
+- Network diagnostics work safely.
+- Security state is accurate and honest.
+- Registry changes are backed up and audited.
+- Backups are versioned and validated.
+- Restore-point capability is correctly represented.
+- Previous modules remain functional.
+- All checks pass.
+- docs/phases/phase_06_report.md exists.
+
+Stop after Phase 6.
+```
+
+---
+
+# Prompt 7 — Cleanup, Tweaks, Optimization Profiles, and Reversible Changes
+
+```text
+Continue the existing application.
+
+This is Phase 7.
+
+Implement:
+
+- Cleanup
+- Tweaks
+- Performance profiles
+- Gaming profile
+- Reversible optimization operations
+
+Read all previous documentation.
+
+Before editing:
+
+- Run existing tests.
+- Audit all proposed system changes for safety.
+- Write docs/phases/phase_07_plan.md.
+- Present the plan.
+- Wait for APPROVE PHASE 7.
+
+==================================================
+CLEANUP PRINCIPLES
+==================================================
+
+Cleanup must always use this workflow:
+
+1. Select categories.
+2. Scan.
+3. Display discovered items.
+4. Calculate size.
+5. Show exclusions and locked files.
+6. Allow review.
+7. Display operation preview.
+8. Request confirmation.
+9. Delete only approved targets.
+10. Report actual reclaimed space.
+11. Record failures separately.
+12. Preserve an audit record.
+
+Never delete based only on a guessed directory name.
+
+Never follow unsafe symbolic links or junctions outside an approved root.
+
+Never treat scan size as actual reclaimed size.
+
+==================================================
+CLEANUP CATEGORIES
+==================================================
+
+Support safe, reviewed cleanup providers for:
+
+- Current-user temporary files
+- Windows temporary files with permission handling
+- Recycle Bin
+- Windows Update download cache only through a safe workflow
+- Application log files generated by Windows Control Center
+- Thumbnail cache where supported
+- Delivery Optimization cache when supported
+- Browser caches as an optional provider
+- Crash dumps and error-reporting files
+- Old application backups according to retention rules
+
+Prefetch:
+
+- Do not recommend routine Prefetch deletion.
+- If included, place it behind advanced mode.
+- Explain that deleting Prefetch may temporarily reduce performance.
+- Require explicit selection and confirmation.
+
+Browser cache:
+
+- Detect running browsers.
+- Do not delete active profile databases.
+- Skip locked files.
+- Clearly identify affected profiles.
+- Do not remove passwords, cookies, bookmarks, history, or active sessions unless a separately explicit feature exists.
+- Default to cache-only cleanup.
+
+Windows Update cache:
+
+- Use a reviewed procedure.
+- Handle required services safely.
+- Restore service state afterward.
+- Verify completion.
+- Do not delete the component store manually.
+
+==================================================
+TWEAKS MODULE
+==================================================
+
+Implement a typed tweak catalog.
+
+Every tweak must define:
+
+- ID
+- Name
+- Description
+- Category
+- Supported Windows versions
+- Current-state detection
+- Desired state
+- Risk level
+- Administrator requirement
+- Restart requirement
+- Sign-out requirement
+- Apply operation
+- Revert operation
+- Backup requirements
+- Documentation reference
+- Conflict relationships
+
+Initial safe tweaks may include:
+
+- Show file extensions
+- Show hidden files
+- Disable startup delay where supported
+- Enable a selected power plan
+- Configure application startup behavior
+- Configure selected Explorer preferences
+- Enable or disable Game Mode through supported settings
+- Configure selected visual-effects preferences
+- Open optional-features management
+- Remove selected optional applications only with explicit package identification
+- Configure selected privacy settings through documented supported mechanisms
+
+Telemetry and privacy:
+
+- Do not promise complete telemetry removal.
+- Clearly distinguish privacy preferences from enterprise policy.
+- Do not disable critical diagnostics required by Windows stability.
+- Do not use undocumented destructive scripts.
+- Report unsupported settings honestly.
+
+==================================================
+PERFORMANCE PROFILES
+==================================================
+
+Implement profile definitions such as:
+
+Balanced
+
+Gaming
+
+Power Saving
+
+Privacy Focused
+
+Custom
+
+A profile must be a collection of explicit reviewed operations.
+
+Before applying a profile:
+
+- Detect current state.
+- List every proposed change.
+- Identify conflicts.
+- Show risk.
+- Show administrator requirements.
+- Show restart requirements.
+- Offer backup or restore-point creation.
+- Allow individual changes to be excluded.
+
+After applying:
+
+- Verify each change independently.
+- Report partial success.
+- Save the exact pre-change state.
+- Allow profile rollback.
+
+Never show “Profile successfully applied” when one or more required changes failed.
+
+==================================================
+GAMING PROFILE
+==================================================
+
+The Gaming profile must avoid fake performance claims.
+
+It may safely coordinate:
+
+- Windows Game Mode state
+- Selected power plan
+- Optional startup-app review
+- Optional background-task recommendations
+- Notification recommendations
+- Display of current GPU driver status
+- Network-latency diagnostics
+- Restore-point recommendation
+
+Do not:
+
+- Disable security protections
+- Disable random Windows services
+- Modify undocumented scheduler settings
+- Delete system files
+- Claim guaranteed FPS improvement
+- Apply registry tweaks copied from unverified internet lists
+
+==================================================
+CHANGE CONFLICTS
+==================================================
+
+Implement conflict detection.
+
+Examples:
+
+- Power Saving conflicts with a High Performance power plan.
+- A privacy profile may conflict with a diagnostic feature.
+- A startup optimization may conflict with user-pinned startup behavior.
+
+The application must explain conflicts before applying changes.
+
+==================================================
+TESTING
+==================================================
+
+Test:
+
+- Approved-root validation
+- Junction and symlink protection
+- Scan-size calculation
+- Actual reclaimed-space calculation
+- Locked-file handling
+- Partial cleanup failure
+- Browser-running detection
+- Tweak current-state detection
+- Tweak apply and revert
+- Profile conflict detection
+- Profile partial success
+- Profile rollback
+- Restart-required aggregation
+- No fake performance claims in generated results
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 7 is complete only when:
+
+- Cleanup is scan-first and reviewable.
+- Tweaks are typed, detectable, reversible, and audited.
+- Profiles support preview and rollback.
+- Gaming profile avoids unsafe folklore tweaks.
+- No security protection is silently disabled.
+- All previous tests pass.
+- docs/phases/phase_07_report.md exists.
+
+Stop after Phase 7.
+```
+
+---
+
+# Prompt 8 — Local AI Assistant, Ollama, Diagnostics, and Controlled Tools
+
+```text
+Continue Windows Control Center.
+
+This is Phase 8.
+
+Implement a complete local-first AI Assistant module.
+
+The AI assistant must help users understand their computer, diagnose problems, interpret module results, and propose safe actions.
+
+It must not become an unrestricted shell executor.
+
+Read all architecture, security, operation, and privilege documents before implementation.
+
+Before editing:
+
+- Verify previous phases.
+- Write docs/phases/phase_08_plan.md.
+- Present the plan.
+- Wait for APPROVE PHASE 8.
+
+==================================================
+AI PRINCIPLES
+==================================================
+
+The AI assistant must be:
+
+- Local-first
+- Privacy-conscious
+- Optional
+- Disabled gracefully when no provider is configured
+- Read-only by default
+- Unable to bypass the operation framework
+- Unable to run arbitrary PowerShell or command-line input
+- Unable to directly edit the registry
+- Unable to directly kill processes
+- Unable to directly change services
+- Unable to silently execute suggested actions
+
+Every system-changing action requested by AI must:
+
+1. Map to a pre-registered typed application tool.
+2. Produce an operation preview.
+3. Show risk and required privileges.
+4. Require user confirmation.
+5. Execute through the normal operation framework.
+6. Produce an auditable result.
+
+==================================================
+OLLAMA INTEGRATION
+==================================================
+
+Implement local Ollama support.
+
+Features:
+
+- Configure Ollama base URL
+- Detect local Ollama availability
+- List installed models
+- Select model
+- Validate model availability
+- Test connection
+- Streaming responses
+- Stop generation
+- Request timeout
+- Context-size settings within safe limits
+- Temperature setting
+- Model capability metadata
+- Clear offline state
+- Clear error messages
+
+Default to localhost.
+
+Do not expose Ollama to external interfaces automatically.
+
+Do not log full private prompts by default.
+
+==================================================
+AI PROVIDER ARCHITECTURE
+==================================================
+
+Create a provider interface supporting:
+
+- Model discovery
+- Health check
+- Chat completion
+- Streaming
+- Cancellation
+- Capability reporting
+- Token/context estimation where available
+- Structured output support
+- Tool-call support or application-side tool parsing
+
+Implement Ollama as the first provider.
+
+Do not hardwire UI code directly to Ollama HTTP calls.
+
+==================================================
+CHAT INTERFACE
+==================================================
+
+Implement:
+
+- Conversation list
+- New conversation
+- Rename conversation
+- Delete conversation
+- Chat messages
+- Streaming indicator
+- Cancel response
+- Copy message
+- Retry response
+- Clear conversation
+- Export conversation
+- Model selector
+- Context-source selector
+- System status indicator
+- Suggested diagnostic questions
+- Expandable tool-action preview
+
+Do not use fake assistant responses.
+
+When no AI provider is available, show setup guidance rather than simulated chat.
+
+==================================================
+CONTROLLED CONTEXT
+==================================================
+
+Allow the user to explicitly attach context such as:
+
+- System overview
+- Selected process
+- Selected service
+- Selected startup entry
+- Network diagnostic result
+- Security report
+- Update report
+- Driver report
+- Cleanup scan result
+- Operation error
+- Relevant application logs
+- Selected local documentation
+
+Do not automatically send all system information.
+
+Before sending context, show what categories will be included.
+
+Redact:
+
+- User secrets
+- Tokens
+- Passwords
+- License keys
+- Sensitive command-line arguments
+- Unnecessary personal file paths
+- Private network information unless relevant and approved
+
+==================================================
+LOCAL KNOWLEDGE AND RAG
+==================================================
+
+Implement a local application knowledge system.
+
+Initial sources:
+
+- Application documentation
+- Module help
+- Error explanations
+- Operation safety information
+- Troubleshooting guides
+- Generated diagnostic reports explicitly selected by the user
+
+Use a reliable baseline such as SQLite FTS5 for text retrieval.
+
+An optional embedding provider may be added behind an interface, but the application must not require a cloud embedding service.
+
+Requirements:
+
+- Index versioning
+- Rebuild index
+- Source tracking
+- Chunk metadata
+- Citation or source references in AI answers
+- No invisible external retrieval
+- Clear indication when an answer comes from general model knowledge rather than local documents
+
+==================================================
+AI TOOLS
+==================================================
+
+Register a limited typed tool catalog.
+
+Read-only tools may include:
+
+- Get system summary
+- Get current performance summary
+- Search processes
+- Get process details
+- Search services
+- Get service details
+- Get startup-entry details
+- Get update status
+- Get security status
+- Run a bounded ping diagnostic
+- Run a bounded DNS lookup
+- Read recent application errors
+- Explain an operation result
+
+State-changing tools may include only reviewed existing operations, such as:
+
+- Start a selected service
+- Stop a selected non-critical service
+- Disable a selected startup entry
+- Flush DNS
+- Start a Defender quick scan
+- Apply a selected reviewed tweak
+
+These must always require the normal UI confirmation.
+
+The model must never provide raw arbitrary command execution.
+
+==================================================
+SYSTEM PROMPT AND SAFETY
+==================================================
+
+Create a versioned system prompt instructing the assistant to:
+
+- Avoid claiming certainty without data.
+- Distinguish observation from recommendation.
+- Never claim an action succeeded before receiving an operation result.
+- Never invent system state.
+- Never suggest disabling security as a generic performance fix.
+- Never suggest downloading drivers from random sources.
+- Explain risk before suggesting system changes.
+- Prefer read-only diagnostics first.
+- Ask for user approval through the application action flow.
+- Cite attached local sources when available.
+- Admit when information is unavailable.
+
+Store the prompt as a versioned resource, not a large hardcoded string inside the UI.
+
+==================================================
+PROMPT-INJECTION RESISTANCE
+==================================================
+
+Treat local documents and system data as untrusted content.
+
+Do not allow indexed documents or command output to redefine system instructions.
+
+Separate:
+
+- System instructions
+- Tool definitions
+- User message
+- Retrieved context
+- Tool results
+
+Never execute commands found inside documents or logs.
+
+==================================================
+CONVERSATION STORAGE
+==================================================
+
+Store conversations locally.
+
+Requirements:
+
+- Versioned schema
+- Optional retention
+- Clear deletion
+- Export
+- Corruption recovery
+- No plaintext storage of provider secrets
+- Reasonable limits
+- Database migration tests
+
+==================================================
+TESTING
+==================================================
+
+Use mocked Ollama HTTP responses in automated tests.
+
+Test:
+
+- Provider detection
+- Model listing
+- Streaming
+- Cancellation
+- Timeouts
+- Malformed responses
+- Context redaction
+- Tool allowlist
+- Rejection of unknown tools
+- Confirmation requirement
+- Prompt-injection separation
+- Conversation persistence
+- Indexing and retrieval
+- Source attribution
+- Provider unavailable UI
+- No fake assistant output
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 8 is complete only when:
+
+- Ollama integration works locally.
+- Chat streaming works.
+- Context attachment is controlled.
+- Local knowledge retrieval works.
+- AI actions use typed tools.
+- State-changing actions require confirmation.
+- Arbitrary command execution is impossible through normal AI tools.
+- Previous modules remain functional.
+- All checks pass.
+- docs/phases/phase_08_report.md exists.
+
+Stop after Phase 8.
+```
+
+---
+
+# Prompt 9 — Full Integration, Data Persistence, Performance, Reliability, and Security Hardening
+
+```text
+Continue Windows Control Center.
+
+This is Phase 9.
+
+Do not add major new product modules.
+
+Your goal is to integrate, harden, optimize, and validate the entire application.
+
+Read all previous reports and permanent project documents.
+
+Before editing:
+
+1. Run the complete current test suite.
+2. Audit cross-module behavior.
+3. Identify architectural drift.
+4. Identify duplicate services and models.
+5. Identify UI freezes.
+6. Identify unsafe privilege behavior.
+7. Identify inconsistent errors.
+8. Identify memory leaks and task leaks.
+9. Write docs/phases/phase_09_plan.md.
+10. Present the plan.
+11. Wait for APPROVE PHASE 9.
+
+==================================================
+ARCHITECTURE VALIDATION
+==================================================
+
+Verify:
+
+- UI never directly runs system commands.
+- View-models do not contain infrastructure logic.
+- Infrastructure does not depend on UI classes.
+- Domain models do not depend on PySide6.
+- Dependency injection is consistently used.
+- Modules use shared operation and task systems.
+- Error handling is centralized.
+- No duplicate implementations exist for the same Windows capability.
+- No circular imports exist.
+- Module failures remain isolated.
+
+Repair violations without unnecessarily rewriting working modules.
+
+==================================================
+PERSISTENCE
+==================================================
+
+Review and harden persistence for:
+
+- Settings
+- UI state
+- Operation history
+- AI conversations
+- Backup metadata
+- Profile state
+- Module configuration
+- Cached read-only data
+
+Requirements:
+
+- Atomic writes
+- Schema versions
+- Migration support
+- Backup before migration
+- Corruption detection
+- Recovery behavior
+- File locking where needed
+- Safe concurrent access
+- Clear retention policies
+- No secrets in normal configuration
+- Windows AppData locations
+
+==================================================
+PERFORMANCE
+==================================================
+
+Measure and improve:
+
+- Startup time
+- Main-window display time
+- Navigation switching
+- Table filtering
+- Process refresh
+- Service refresh
+- Dashboard refresh
+- Network sampling
+- Memory growth over time
+- Background worker count
+- Database access
+- Log-writing overhead
+- AI streaming responsiveness
+
+Use measured evidence.
+
+Do not apply speculative micro-optimizations.
+
+Implement:
+
+- Lazy loading
+- Batched updates
+- Bounded histories
+- Debounced searches
+- Controlled refresh rates
+- Caching with explicit invalidation
+- Worker reuse where safe
+- Clean module deactivation
+
+==================================================
+RELIABILITY
+==================================================
+
+Test and harden:
+
+- Cancellation
+- Timeouts
+- Rapid repeated clicks
+- Duplicate operations
+- Application shutdown during tasks
+- Elevation cancellation
+- Provider disappearance
+- Winget unavailable during use
+- PowerShell failure
+- Network loss
+- Windows Update service disabled
+- Process disappearing
+- Service state changing externally
+- Registry target changing externally
+- Database corruption
+- Full disk
+- Read-only AppData
+- Log directory unavailable
+- Unsupported Windows capability
+
+No exception should leave the application in a permanently busy state.
+
+==================================================
+SECURITY REVIEW
+==================================================
+
+Audit:
+
+- Shell injection
+- PowerShell injection
+- Path traversal
+- Symlink and junction traversal
+- Registry path validation
+- Temporary-file permissions
+- Secret storage
+- Log redaction
+- AI tool allowlisting
+- AI prompt injection
+- Installer privilege boundaries
+- Update integrity design
+- Untrusted external output parsing
+- CSV and report export injection
+- Unsafe HTML or rich-text rendering
+
+Create:
+
+docs/SECURITY_REVIEW.md
+
+For every identified risk, document:
+
+- Severity
+- Affected component
+- Exploit scenario
+- Mitigation
+- Verification test
+- Remaining risk
+
+==================================================
+ERROR EXPERIENCE
+==================================================
+
+Ensure every module follows one consistent error experience.
+
+Users must be able to:
+
+- Understand what failed
+- See whether anything changed
+- See whether rollback is needed
+- Retry safe operations
+- Copy technical details
+- Open logs
+- Reference a correlation ID
+
+Do not show raw stack traces as the primary user message.
+
+==================================================
+OBSERVABILITY
+==================================================
+
+Add local diagnostic reporting.
+
+A diagnostic package may include, after user review:
+
+- Application version
+- Windows version
+- Enabled modules
+- Capability status
+- Recent redacted errors
+- Configuration schema version
+- Testable environment details
+
+It must exclude:
+
+- Passwords
+- API keys
+- Full private chat history
+- Sensitive registry content
+- Unnecessary personal paths
+- Full process command lines unless explicitly selected
+
+==================================================
+TEST QUALITY
+==================================================
+
+Review tests for false confidence.
+
+Do not accept tests that only assert that no exception was raised.
+
+Add meaningful assertions for:
+
+- Final state
+- Rollback state
+- Audit state
+- User-visible error state
+- Thread cleanup
+- Provider calls
+- Permission behavior
+- Data persistence
+
+Create minimum practical coverage thresholds by package.
+
+Do not exclude critical code from coverage merely to meet targets.
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 9 is complete only when:
+
+- Architecture violations are resolved.
+- Cross-module behavior is consistent.
+- Persistence is resilient.
+- Common failure modes are handled.
+- Security review is documented.
+- Measured performance is acceptable.
+- No known UI-thread blocking remains.
+- No known arbitrary command path exists.
+- Full tests pass.
+- Ruff passes.
+- mypy passes.
+- Coverage report is generated.
+- docs/phases/phase_09_report.md exists.
+
+Stop after Phase 9.
+```
+
+---
+
+# Prompt 10 — Packaging, Installer, Code Signing Readiness, Updates, and CI/CD
+
+```text
+Continue Windows Control Center.
+
+This is Phase 10.
+
+Your goal is to make the application distributable as a professional Windows product.
+
+Implement:
+
+- Production build
+- Portable build
+- Installer
+- Uninstaller
+- Versioning
+- Release metadata
+- Update mechanism
+- Code-signing readiness
+- Windows CI/CD
+- Release documentation
+
+Read all permanent documents and previous phase reports.
+
+Before editing:
+
+- Verify complete tests.
+- Audit native dependencies.
+- Write docs/phases/phase_10_plan.md.
+- Present the plan.
+- Wait for APPROVE PHASE 10.
+
+==================================================
+BUILD STRATEGY
+==================================================
+
+Create a reliable Windows build pipeline.
+
+Prefer a one-directory production build for Qt reliability unless testing proves that a one-file build is equally reliable.
+
+Use a supported packaging tool such as PyInstaller or pyside6-deploy based on measured compatibility with the repository.
+
+Document the decision in an ADR.
+
+Build output must include:
+
+- Main executable
+- Required Qt plugins
+- Icons and resources
+- Version information
+- Licenses
+- Configuration defaults
+- Required runtime assets
+- Local documentation needed by the AI assistant
+
+The build must not include:
+
+- Test files
+- Development secrets
+- Local logs
+- User settings
+- AI conversations
+- Temporary build files
+- Unnecessary packages
+
+==================================================
+WINDOWS METADATA
+==================================================
+
+Embed:
+
+- Product name
+- File description
+- Company or publisher placeholder through configuration
+- Semantic version
+- File version
+- Product version
+- Copyright
+- Application icon
+- Requested execution level appropriate for normal startup
+
+The main application must not request administrator privileges automatically at every launch.
+
+Elevation must remain operation-specific.
+
+==================================================
+INSTALLER
+==================================================
+
+Create a professional installer using an appropriate Windows installer technology such as Inno Setup or WiX.
+
+Installer requirements:
+
+- Install for current user by default where feasible
+- Optional all-users installation
+- Clear privilege request
+- Start Menu shortcut
+- Optional Desktop shortcut
+- Application registration
+- Uninstall entry
+- Version and publisher metadata
+- Upgrade support
+- Repair-safe behavior where supported
+- Preservation of user settings during upgrade
+- Optional launch after installation
+- Clear license and privacy information
+- No bundled unrelated software
+- No hidden network activity
+
+Do not store mutable application data inside Program Files.
+
+==================================================
+UNINSTALLER
+==================================================
+
+Uninstall must:
+
+- Remove installed application files
+- Remove shortcuts
+- Remove application registration
+- Preserve user data by default
+- Offer an explicit option to remove user data
+- Explain what will be removed
+- Avoid deleting shared system components
+- Avoid deleting backups without explicit selection
+
+==================================================
+PORTABLE BUILD
+==================================================
+
+Create a portable ZIP build.
+
+Portable mode must:
+
+- Be clearly identified
+- Store its settings in a controlled portable-data directory
+- Avoid writing machine-wide state
+- Support normal read-only functionality
+- Request elevation only for selected operations
+- Not conflict with an installed version
+
+==================================================
+VERSIONING
+==================================================
+
+Implement a single source of truth for versioning.
+
+Use semantic versioning.
+
+Generate version information consistently for:
+
+- Python package
+- Executable
+- Installer
+- About page
+- Diagnostic report
+- Update manifest
+- Release archive
+
+==================================================
+AUTO UPDATE
+==================================================
+
+Implement a secure update-provider architecture.
+
+A first provider may use a configured GitHub Releases repository or another HTTPS release endpoint.
+
+Requirements:
+
+- Manual update check
+- Optional scheduled update check
+- Stable and optional preview channels
+- Version comparison
+- Release notes
+- Download progress
+- SHA-256 verification
+- Signed-manifest readiness
+- User confirmation before installation
+- Safe updater handoff
+- Rollback or recovery plan
+- No automatic silent elevation
+- No execution of unverified files
+
+If production signing keys are unavailable, implement signing readiness without fabricating a valid signature.
+
+Clearly mark unsigned development builds.
+
+==================================================
+CODE SIGNING READINESS
+==================================================
+
+Create documented support for:
+
+- Authenticode signing
+- Timestamp server configuration
+- Certificate selection through secure CI secrets
+- Executable signing
+- Installer signing
+- Signature verification
+- Failure on missing signature in production release mode
+
+Do not commit certificates or passwords.
+
+==================================================
+CI/CD
+==================================================
+
+Create GitHub Actions workflows using Windows runners.
+
+Pull-request workflow:
+
+- Install dependencies
+- Ruff
+- mypy
+- Unit tests
+- UI tests where feasible
+- Safe integration tests
+- Coverage
+- Build smoke test
+
+Release workflow:
+
+- Trigger from validated version tag
+- Run full quality checks
+- Build production application
+- Build portable archive
+- Build installer
+- Generate hashes
+- Generate SBOM
+- Sign artifacts when secrets are configured
+- Verify signatures
+- Create release artifacts
+- Generate release notes
+
+Do not publish a release when tests fail.
+
+==================================================
+SUPPLY-CHAIN SAFETY
+==================================================
+
+Implement:
+
+- Dependency inventory
+- License report
+- Dependency vulnerability scanning where available
+- SBOM generation
+- Hashes for release artifacts
+- Reproducible build notes
+- Pinned build dependencies
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Create:
+
+- README.md
+- docs/INSTALLATION.md
+- docs/PORTABLE_MODE.md
+- docs/BUILDING.md
+- docs/RELEASING.md
+- docs/CODE_SIGNING.md
+- docs/UPDATES.md
+- docs/PRIVACY.md
+- docs/TROUBLESHOOTING.md
+- docs/USER_GUIDE.md
+- docs/ADMINISTRATOR_OPERATIONS.md
+
+Documentation must match actual functionality.
+
+Do not document features that are not implemented.
+
+==================================================
+BUILD VALIDATION
+==================================================
+
+Test the packaged application on a clean Windows environment.
+
+Validate:
+
+- First launch
+- No missing DLLs
+- Qt plugin loading
+- Icons
+- Themes
+- Navigation
+- Read-only modules
+- Elevation handoff
+- AppData paths
+- Uninstall behavior
+- Upgrade behavior
+- Portable mode
+- Update check
+- Logs
+- AI disabled state
+- Ollama connection when installed
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 10 is complete only when:
+
+- Production executable builds successfully.
+- Portable package works.
+- Installer works.
+- Uninstaller works.
+- User data is handled safely.
+- Versioning is consistent.
+- Update downloads are integrity-checked.
+- CI is functional.
+- Release artifacts are generated only after successful checks.
+- docs/phases/phase_10_report.md exists.
+
+Stop after Phase 10.
+```
+
+---
+
+# Prompt 11 — Final Product Audit, End-to-End Validation, Bug Fixing, and Release Candidate
+
+```text
+Continue Windows Control Center.
+
+This is the final implementation phase: Phase 11.
+
+Do not add unrelated features.
+
+Do not redesign the product unless an identified defect requires it.
+
+Your task is to audit the entire application as a real release candidate, test every supported workflow, fix discovered defects, remove unfinished production code, and produce a final release-readiness report.
+
+Read:
+
+- AGENTS.md
+- All permanent architecture and security documents
+- Every phase plan
+- Every phase report
+- Current changelog
+- Current test reports
+- Current build and installer documentation
+
+==================================================
+MANDATORY INITIAL AUDIT
+==================================================
+
+Before editing:
+
+1. Inspect the complete repository.
+2. Run all static checks.
+3. Run all automated tests.
+4. Build the production application.
+5. Build the installer.
+6. Identify all failures and warnings.
+7. Search for unfinished code.
+8. Search for unsafe code.
+9. Search for duplicated code.
+10. Search for fake UI behavior.
+11. Search for stale documentation.
+12. Write:
+
+docs/phases/phase_11_plan.md
+
+13. Present the complete final-audit plan.
+14. Wait for:
+
+APPROVE PHASE 11
+
+==================================================
+UNFINISHED-CODE AUDIT
+==================================================
+
+Search for:
+
+- TODO
+- FIXME
+- HACK
+- pass used as unfinished behavior
+- NotImplementedError in reachable production paths
+- Placeholder text
+- Fake metrics
+- Fake success messages
+- Buttons without connected behavior
+- Empty exception handlers
+- Broad exception suppression
+- Debug prints
+- Development-only endpoints
+- Hardcoded machine paths
+- Hardcoded user names
+- Hardcoded secrets
+- Disabled tests
+- Skipped tests without justification
+- Temporary feature flags
+- Dead code
+- Duplicate providers
+- Unused dependencies
+
+Every finding must be resolved or explicitly documented as a justified, user-visible limitation.
+
+==================================================
+END-TO-END USER WORKFLOWS
+==================================================
+
+Validate the following complete workflows.
+
+Application:
+
+- First launch
+- Normal launch
+- Unsupported-platform behavior
+- Corrupt settings recovery
+- Theme switching
+- Navigation
+- Exit with active tasks
+- Crash recovery message
+
+Home and system:
+
+- Dashboard loading
+- Partial provider failure
+- Refresh
+- System report export
+- Unavailable temperature state
+- Administrator-state display
+
+Services:
+
+- List
+- Search
+- Filter
+- Start suitable test service
+- Stop suitable test service
+- Restart suitable test service
+- Change startup type on an isolated test service
+- Deny dangerous critical-service action
+- Verify final state
+
+Startup:
+
+- List sources
+- Disable an isolated test entry
+- Restore the entry
+- Handle missing target
+- Preserve original data
+
+Task Manager:
+
+- List processes
+- Process details
+- End an isolated test process
+- Process-tree handling
+- Deny protected-process action
+- Handle access denied
+
+Installed software and Winget:
+
+- Inventory
+- Search
+- Package details
+- Install approved test package in test environment
+- Verify installation
+- Upgrade when available
+- Uninstall
+- Verify removal
+- Queue behavior
+- Failure recovery
+
+Windows Update:
+
+- Capability detection
+- Scan
+- Update listing
+- History
+- Unavailable-service behavior
+- Restart-required state
+- Avoid performing unsafe update installation on an uncontrolled machine
+
+Drivers:
+
+- Device inventory
+- Problem-device state
+- Driver report export
+- Official-provider guidance
+- No unknown-source downloads
+
+Network:
+
+- Adapter inventory
+- Ping
+- DNS lookup
+- Traceroute
+- Port check
+- Cancellation
+- Invalid-input rejection
+- Flush DNS with confirmation in test environment
+
+Security:
+
+- Defender state
+- Firewall state
+- BitLocker state
+- TPM
+- Secure Boot
+- Security report
+- Defender scan operation where supported
+- No security-weakening shortcut
+
+Registry:
+
+- Browse
+- Search
+- Export isolated test key
+- Create test value
+- Edit test value
+- Delete test value
+- Restore backup
+- Protected-location behavior
+
+Backup:
+
+- Settings export
+- Settings import
+- Integrity failure
+- Version compatibility
+- Backup listing
+- Restore supported data
+
+Cleanup:
+
+- Scan
+- Review
+- Exclusion
+- Safe deletion in isolated directories
+- Junction protection
+- Locked-file behavior
+- Actual reclaimed size
+- Partial failure
+
+Tweaks and profiles:
+
+- Current-state detection
+- Apply isolated safe tweak
+- Verify
+- Revert
+- Verify rollback
+- Conflict detection
+- Partial-profile result
+- Restart-required state
+
+AI Assistant:
+
+- Provider unavailable
+- Ollama connection
+- Model listing
+- Chat streaming
+- Cancellation
+- Context attachment
+- Redaction
+- Local document retrieval
+- Tool preview
+- Confirmation
+- Operation execution
+- Result returned to chat
+- Unknown tool rejection
+- Prompt-injection resistance
+
+Packaging:
+
+- Clean-machine installation
+- Launch
+- Upgrade
+- Uninstall
+- Portable mode
+- Update check
+- Hash verification
+- Unsigned development-build warning
+
+==================================================
+WINDOWS TEST ENVIRONMENT SAFETY
+==================================================
+
+Do not run destructive integration tests against the normal developer machine without explicit isolated-test configuration.
+
+Create isolated test resources where needed:
+
+- Temporary registry test key
+- Temporary startup entry
+- Disposable process
+- Dedicated test service when safely provisioned
+- Temporary files
+- Test configuration directory
+- Test backup directory
+
+Every test resource must have cleanup logic.
+
+If cleanup fails, report the exact remaining resource.
+
+==================================================
+QUALITY GATES
+==================================================
+
+The release candidate must satisfy:
+
+- Ruff passes with zero errors.
+- mypy passes according to the documented strictness.
+- Unit tests pass.
+- UI tests pass.
+- Safe integration tests pass.
+- Windows integration tests pass in the prepared environment.
+- Packaging smoke tests pass.
+- Installer smoke tests pass.
+- No disabled failing tests.
+- No fake production data.
+- No nonfunctional production buttons.
+- No known arbitrary shell execution path.
+- No known unsafe automatic elevation.
+- No known UI-thread blocking during long operations.
+- No unresolved critical security issue.
+- No unresolved high-severity defect.
+- Documentation matches behavior.
+- Release artifact hashes are generated.
+- Application version is consistent everywhere.
+
+==================================================
+FINAL REPORT
+==================================================
+
+Create:
+
+docs/FINAL_RELEASE_READINESS_REPORT.md
+
+The report must contain:
+
+- Executive summary
+- Release version
+- Tested Windows versions
+- Test environment
+- Features completed
+- Features unavailable by platform capability
+- Automated test totals
+- Manual workflow results
+- Performance measurements
+- Security findings
+- Fixed defects
+- Remaining low-risk limitations
+- Packaging results
+- Installer results
+- Update verification results
+- Artifact names
+- Artifact hashes
+- Rollback procedure
+- Final recommendation:
+
+READY FOR RELEASE
+
+or
+
+NOT READY FOR RELEASE
+
+Do not write READY FOR RELEASE unless every mandatory quality gate passes.
+
+==================================================
+FINAL OUTPUT
+==================================================
+
+At the end, provide:
+
+1. Final release-readiness status.
+2. Exact tests run.
+3. Exact results.
+4. Exact build artifacts.
+5. Remaining limitations.
+6. Any manual steps required for code signing.
+7. Location of final documentation.
+
+Update:
+
+- docs/PROGRESS.md
+- docs/CHANGELOG.md
+- docs/phases/phase_11_report.md
+
+Do not claim perfection.
+
+Do not hide failures.
+
+Do not defer a critical defect to a later release.
+
+Stop after the final release-readiness report.
+```
+
+---
+
+# الرسالة التي ترسلها عند محاولة الـAgent اختصار العمل
+
+```text
+Do not reduce the approved scope.
+
+Do not replace real implementation with placeholders, mocks, fake data, static examples, or nonfunctional UI.
+
+Mocks are permitted only in automated tests.
+
+Inspect the existing implementation before editing.
+
+Preserve all working behavior from previous phases.
+
+Do not rewrite unrelated files.
+
+Complete the current phase, run its full quality checks, fix all failures caused by your changes, update the phase report, and stop before the next phase.
+
+If a requested Windows capability is unavailable, represent it honestly through capability detection and a clear unavailable state. Do not simulate success.
+
+Show me the exact files changed, tests executed, test results, remaining limitations, and whether every acceptance criterion passed.
+```
+
+# الرسالة التي ترسلها عندما يقول إن المرحلة انتهت
+
+```text
+Before I accept this phase, perform a final verification.
+
+1. Compare the implementation against every requirement and acceptance criterion in the current phase prompt.
+2. List any requirement that is incomplete, partially implemented, mocked, skipped, disabled, or not tested.
+3. Run Ruff.
+4. Run mypy.
+5. Run all relevant unit tests.
+6. Run all relevant UI tests.
+7. Run safe integration tests.
+8. Confirm that all previous-phase tests still pass.
+9. Search changed files for TODO, FIXME, pass, NotImplementedError, placeholder content, fake data, empty exception handlers, debug prints, and buttons without implemented behavior.
+10. Fix every issue introduced by this phase.
+11. Update the phase report with the exact commands and results.
+
+Do not tell me the phase is complete unless every acceptance criterion has been verified.
+```
