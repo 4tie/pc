@@ -1,0 +1,271 @@
+Prompt 3 — Windows Core Integration, System Information, Permissions, and Safe Operations
+
+Continue the existing project.
+
+This is Phase 3.
+
+Read all project rules and previous phase reports.
+
+Your goal is to implement the shared Windows integration layer, system-information providers, privilege detection, administrator elevation flow, PowerShell execution service, command execution service, operation framework, audit history, and the complete System Information module.
+
+Before editing:
+
+- Verify all previous quality checks.
+- Write docs/phases/phase_03_plan.md.
+- Present the plan.
+- Wait for APPROVE PHASE 3.
+
+==================================================
+WINDOWS PLATFORM CAPABILITIES
+==================================================
+
+Implement a typed Windows capability service that detects:
+
+- Windows version
+- Windows build
+- Edition
+- Architecture
+- Administrator status
+- PowerShell availability
+- Winget availability
+- WMI/CIM availability
+- Required Windows services
+- Windows Update API availability
+- Defender availability
+- Firewall availability
+- BitLocker command availability
+- TPM query availability
+- Secure Boot query availability
+- Restore Point capability
+
+Feature modules must query this capability service instead of assuming functionality exists.
+
+==================================================
+COMMAND EXECUTION SERVICE
+==================================================
+
+Create a controlled command execution service with:
+
+- Executable allowlist or typed command definitions
+- Argument list execution without unsafe shell concatenation
+- Timeout
+- Cancellation
+- Exit code
+- Standard output
+- Standard error
+- Start and finish timestamps
+- Correlation ID
+- Sensitive-argument redaction
+- Encoding handling
+- Process-tree termination where safe
+- Structured errors
+
+Never use shell=True unless a documented, reviewed operation absolutely requires it.
+
+Never construct commands from unvalidated user input.
+
+==================================================
+POWERSHELL SERVICE
+==================================================
+
+Create a dedicated PowerShell service with:
+
+- PowerShell executable discovery
+- Script-file or encoded-script execution
+- Structured JSON output
+- Timeout
+- Cancellation
+- Execution policy handling without permanently weakening machine policy
+- Error-stream capture
+- Safe argument escaping
+- Script hashing for audit logs
+- Reusable script resources
+- Administrator requirement metadata
+
+PowerShell scripts must not be scattered through UI classes.
+
+Store reviewed scripts in a dedicated infrastructure directory.
+
+==================================================
+PRIVILEGE AND ELEVATION MODEL
+==================================================
+
+Implement:
+
+- Administrator-status detection
+- Operation-level privilege declarations
+- Clear elevation-required UI
+- Restart-as-administrator flow using Windows runas
+- Safe preservation of non-sensitive application state
+- Clear explanation before elevation
+- No automatic elevation on normal startup
+- No repeated elevation loop
+- Detection of elevation cancellation
+
+Read-only features should remain usable without administrator privileges whenever possible.
+
+==================================================
+OPERATION FRAMEWORK
+==================================================
+
+Complete the shared operation framework.
+
+Every state-changing operation must support:
+
+- Validation
+- Capability check
+- Permission check
+- Risk classification
+- Preview
+- Confirmation
+- Optional restore point recommendation
+- Execution
+- Progress
+- Cancellation where valid
+- Result
+- Audit logging
+- Rollback instructions or rollback function when supported
+
+Create an operation history store with:
+
+- Operation ID
+- Date
+- User
+- Module
+- Action
+- Target
+- Risk
+- Result
+- Duration
+- Elevation status
+- Rollback availability
+- Error correlation ID
+
+Do not store secrets or sensitive command arguments.
+
+==================================================
+SYSTEM INFORMATION PROVIDERS
+==================================================
+
+Implement reliable providers for:
+
+- Operating system
+- Device
+- CPU
+- Memory
+- GPU inventory
+- Disk inventory
+- Storage volumes
+- Network adapters
+- Battery
+- Uptime
+- BIOS/UEFI
+- Motherboard
+- Secure Boot status
+- TPM status
+- Virtualization status
+- Logged-in user
+- Administrator status
+- Windows activation status when safely retrievable
+
+Use multiple small providers rather than one giant provider.
+
+Each provider must distinguish:
+
+- Supported and available
+- Supported but unavailable
+- Permission denied
+- Provider error
+- Unsupported
+
+==================================================
+SYSTEM INFORMATION MODULE
+==================================================
+
+Build the complete System Information page.
+
+Include:
+
+- Overview
+- Operating System
+- Hardware
+- Storage
+- Network Adapters
+- Firmware and Security
+- Raw technical details
+
+Allow:
+
+- Refresh
+- Copy individual fields
+- Copy complete report
+- Export report to JSON
+- Export human-readable report
+- Open relevant Windows settings where safe
+
+Do not expose license keys or secrets.
+
+==================================================
+PERFORMANCE SAMPLING
+==================================================
+
+Implement a shared sampling service for:
+
+- CPU usage
+- Memory usage
+- Disk throughput
+- Network throughput
+- Process usage
+- GPU usage when supported
+
+Requirements:
+
+- Configurable sampling interval
+- No blocking UI thread
+- Bounded history
+- Clean start/stop lifecycle
+- Avoid duplicate samplers
+- Backpressure if UI cannot keep up
+- Unit-testable calculations
+
+==================================================
+TESTING
+==================================================
+
+Test:
+
+- Capability detection
+- Unsupported capability handling
+- Command timeout
+- Command cancellation
+- PowerShell error parsing
+- Argument safety
+- Elevation cancellation
+- Read-only operation behavior
+- Audit records
+- Provider partial failures
+- System-information export
+- Sampling calculations
+- No UI-thread blocking
+
+Real Windows integration tests must remain safely isolated.
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 3 is complete only when:
+
+- System Information module is functional.
+- Windows capability detection is reliable.
+- Elevation flow works.
+- Command and PowerShell execution are centralized.
+- Operation audit history works.
+- No UI class executes raw system commands.
+- Previous tests pass.
+- Ruff passes.
+- mypy passes.
+- Windows integration tests pass where available.
+- docs/phases/phase_03_report.md exists.
+
+Stop after Phase 3.
