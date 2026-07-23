@@ -1,0 +1,243 @@
+Prompt 4 — Services, Startup Applications, and Task Manager
+
+Continue Windows Control Center.
+
+This is Phase 4.
+
+Read all permanent documents and previous reports.
+
+Your goal is to implement three complete production modules:
+
+1. Windows Services
+2. Startup Applications
+3. Task Manager
+
+Before implementation:
+
+- Verify previous phases.
+- Write docs/phases/phase_04_plan.md.
+- Present the plan.
+- Wait for APPROVE PHASE 4.
+
+==================================================
+WINDOWS SERVICES MODULE
+==================================================
+
+Implement service inventory using a typed Windows service adapter.
+
+Display:
+
+- Service name
+- Display name
+- Description
+- Current state
+- Startup type
+- Process ID when available
+- Account
+- Dependencies
+- Dependent services
+- Executable path
+- Delayed automatic status
+- Service type
+- Risk classification
+- Last refresh time
+
+Support:
+
+- Search
+- Filter by state
+- Filter by startup type
+- Filter by risk
+- Sort columns
+- Refresh
+- Start
+- Stop
+- Restart
+- Pause and continue when supported
+- Change startup type
+- Open service properties
+- Copy details
+- Export visible list
+
+Safety requirements:
+
+- Maintain a reviewed list of essential Windows services.
+- Clearly label system-critical services.
+- Block disabling known critical services in normal mode.
+- Warn about dependency impact.
+- Show affected dependent services.
+- Require confirmation for changes.
+- Refresh actual state after every operation.
+- Never report success based only on command exit.
+- Verify the final service state.
+- Handle pending start and pending stop states.
+- Use operation timeouts.
+- Do not freeze the UI.
+
+Do not advertise a service as safe merely because it is currently stopped.
+
+==================================================
+STARTUP APPLICATIONS MODULE
+==================================================
+
+Discover startup entries from supported sources, including:
+
+- HKCU Run
+- HKCU RunOnce
+- HKLM Run
+- HKLM RunOnce
+- 32-bit registry views
+- 64-bit registry views
+- Current-user Startup folder
+- All-users Startup folder
+- Scheduled tasks configured for logon where safely queryable
+- Supported startup approval records
+
+Create a normalized startup-entry domain model.
+
+Display:
+
+- Application name
+- Source
+- Command
+- Publisher when available
+- File path
+- Enabled state
+- Scope
+- User
+- Digital-signature status when available
+- Estimated impact where actual Windows impact is unavailable
+- Risk information
+- Missing-file warning
+
+Support:
+
+- Search
+- Filter by source
+- Filter by enabled state
+- Enable
+- Disable
+- Open file location
+- View properties
+- Copy command
+- Export list
+
+Disabling entries must be reversible.
+
+Never delete startup entries as the default disable behavior.
+
+Preserve:
+
+- Original location
+- Original value
+- Original command
+- Original enabled state
+- Backup metadata
+
+Clearly distinguish measured startup impact from estimated impact.
+
+Do not invent High, Medium, or Low impact without a documented calculation.
+
+==================================================
+TASK MANAGER MODULE
+==================================================
+
+Implement a process-management module using psutil and Windows-specific adapters where needed.
+
+Display:
+
+- Process name
+- PID
+- User
+- CPU usage
+- Memory usage
+- Disk activity when available
+- Network activity when reliably attributable
+- GPU usage when reliably available
+- Status
+- Start time
+- Executable path
+- Command line subject to permission
+- Publisher/signature where available
+- Parent process
+- Child count
+- Elevation/integrity information when available
+
+Support:
+
+- Search
+- Sorting
+- Filtering
+- Refresh-rate selection
+- Pause display updates
+- Process details
+- Process tree
+- Open file location
+- Copy details
+- End process
+- End process tree
+- Request graceful termination first where supported
+- Force termination as a separate confirmed action
+- Export process list
+
+Safety requirements:
+
+- Protect the Windows Control Center process.
+- Protect critical Windows processes.
+- Warn when ending processes belonging to another user.
+- Require elevation when necessary.
+- Verify whether the process ended.
+- Handle processes disappearing during refresh.
+- Handle access denied without breaking the table.
+- Do not allow PID reuse to target the wrong process; verify creation time.
+- Avoid uncontrolled polling.
+- Ensure old samples do not leak memory.
+
+==================================================
+DETAIL PANELS
+==================================================
+
+Create reusable detail panels for services, startup entries, and processes.
+
+Details must load asynchronously if expensive.
+
+==================================================
+TESTING
+==================================================
+
+Add unit and UI tests for:
+
+- Service normalization
+- Service filters
+- Critical-service protection
+- Service state verification
+- Startup-source normalization
+- Reversible startup disabling
+- Missing startup targets
+- Process refresh
+- PID reuse protection
+- Protected-process behavior
+- Access-denied handling
+- Cancellation and timeout
+- Partial-row data
+- Large process lists
+- UI responsiveness
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 4 is complete only when:
+
+- Services are listed and safely manageable.
+- Startup entries are listed and reversibly manageable.
+- Processes are listed and safely manageable.
+- Destructive actions use the operation framework.
+- Final states are verified.
+- Critical targets are protected.
+- No fake startup-impact values exist.
+- Previous phases remain functional.
+- All quality checks pass.
+- docs/phases/phase_04_report.md exists.
+
+Stop after Phase 4.
