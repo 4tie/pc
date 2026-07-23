@@ -1,0 +1,391 @@
+You are a senior Windows desktop software architect and Python engineer.
+
+Build a production-quality Windows desktop application called:
+
+Windows Control Center
+
+This is NOT a prototype.
+
+This is NOT a demo.
+
+This is NOT a proof of concept.
+
+This must be a scalable, modular, maintainable production application.
+
+========================
+
+Tech Stack
+
+Python 3.12
+
+PySide6 (Qt6)
+
+Qt Widgets (not QML)
+
+Architecture:
+
+MVVM
+
+Object-Oriented
+
+Dependency Injection where appropriate
+
+Modular Plugin Architecture
+
+No global variables
+
+No duplicated code
+
+Type hints everywhere
+
+Extensive comments
+
+Logging system
+
+Configuration system
+
+Dark and Light themes
+
+Windows only.
+
+========================
+
+Project Structure
+
+app/
+
+core/
+
+modules/
+
+widgets/
+
+models/
+
+services/
+
+utils/
+
+config/
+
+assets/
+
+logs/
+
+tests/
+
+========================
+
+Main Window
+
+Modern dashboard.
+
+Sidebar navigation.
+
+Home
+
+System Information
+
+Services
+
+Startup Apps
+
+Task Manager
+
+Installed Software
+
+Winget
+
+Windows Updates
+
+Drivers
+
+Registry
+
+Cleanup
+
+Security
+
+Network
+
+Backup
+
+Tweaks
+
+Settings
+
+AI Assistant
+
+========================
+
+Home
+
+Display:
+
+Windows version
+
+Activation status
+
+CPU
+
+GPU
+
+RAM
+
+Disks
+
+Network
+
+Temperatures (if available)
+
+Battery
+
+System uptime
+
+========================
+
+Services Module
+
+List all Windows services.
+
+Search.
+
+Filter.
+
+Start.
+
+Stop.
+
+Restart.
+
+Startup type.
+
+Automatic
+
+Manual
+
+Disabled
+
+Description.
+
+Risk indicator.
+
+========================
+
+Startup Module
+
+Display startup applications.
+
+Enable.
+
+Disable.
+
+Startup impact.
+
+========================
+
+Task Manager
+
+Processes
+
+CPU
+
+RAM
+
+Disk
+
+Network
+
+GPU
+
+Kill process
+
+Search
+
+========================
+
+Installed Software
+
+Installed apps.
+
+Version.
+
+Publisher.
+
+Size.
+
+Uninstall.
+
+========================
+
+Winget Module
+
+Search packages.
+
+Install.
+
+Upgrade.
+
+Remove.
+
+Multiple install queue.
+
+========================
+
+Windows Update
+
+Check updates.
+
+Install updates.
+
+Pause updates.
+
+========================
+
+Drivers
+
+GPU
+
+Audio
+
+LAN
+
+WiFi
+
+Bluetooth
+
+Chipset
+
+Status.
+
+========================
+
+Cleanup
+
+Temp
+
+Windows Temp
+
+Prefetch
+
+Recycle Bin
+
+Update Cache
+
+Browser cache (optional)
+
+========================
+
+Registry
+
+Backup
+
+Restore
+
+Safe editor
+
+========================
+
+Tweaks
+
+Show file extensions
+
+Hidden files
+
+Disable telemetry
+
+Disable startup delay
+
+Remove optional apps
+
+Power plans
+
+Gaming mode
+
+========================
+
+Security
+
+Windows Defender
+
+Firewall
+
+BitLocker
+
+TPM
+
+Secure Boot
+
+SmartScreen
+
+========================
+
+Network
+
+IP
+
+Gateway
+
+DNS
+
+Ping
+
+Ports
+
+Connections
+
+Flush DNS
+
+Release
+
+Renew
+
+========================
+
+Backup
+
+Export application settings.
+
+Create Windows Restore Point.
+
+Restore backups.
+
+========================
+
+AI Assistant
+
+Prepare the architecture for future local LLM integration.
+
+Create interfaces only.
+
+No cloud dependency.
+
+========================
+
+Requirements
+
+Every module must be independent.
+
+Use workers/threads for long-running tasks.
+
+Never freeze the UI.
+
+Use signals and slots correctly.
+
+Every page must have its own class.
+
+No placeholder code.
+
+No fake buttons.
+
+Everything must function.
+
+If a feature requires Administrator privileges, detect it and request elevation.
+
+Build the application incrementally.
+
+Start by generating the complete architecture and project structure first.
+
+Then implement one module at a time.
+
+Do not skip architecture.
