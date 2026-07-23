@@ -40,7 +40,7 @@ def get_windows_version() -> WindowsVersionInfo | None:
         return None
 
     # sys.getwindowsversion() is only available on Windows.
-    win_ver = sys.getwindowsversion()  # type: ignore[attr-defined]
+    win_ver = sys.getwindowsversion()
 
     return WindowsVersionInfo(
         major=win_ver.major,

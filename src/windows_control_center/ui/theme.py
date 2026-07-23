@@ -8,6 +8,12 @@ from __future__ import annotations
 
 from typing import Literal
 
+from windows_control_center.ui.design.tokens import (
+    DARK_COLORS,
+    LIGHT_COLORS,
+    ThemeColors,
+)
+
 ThemeMode = Literal["system", "light", "dark"]
 
 
@@ -76,3 +82,47 @@ def apply_theme(mode: ThemeMode) -> None:
         )
 
     app.setPalette(palette)
+
+
+def get_theme_colors(mode: str) -> ThemeColors:
+    """Return the ``ThemeColors`` dataclass for the given mode.
+
+    ``"system"`` returns the light palette.
+    """
+    if mode == "dark":
+        return DARK_COLORS
+    return LIGHT_COLORS
+
+
+def color_for_risk(level: str) -> tuple[int, int, int]:
+    """Return the RGB tuple for a risk level string.
+
+    Valid levels: ``"read_only"``, ``"low"``, ``"moderate"``,
+    ``"high"``, ``"critical"``.  Unknown levels return the
+    read-only color.
+    """
+    mapping: dict[str, tuple[int, int, int]] = {
+        "read_only": LIGHT_COLORS.risk_read_only,
+        "low": LIGHT_COLORS.risk_low,
+        "moderate": LIGHT_COLORS.risk_moderate,
+        "high": LIGHT_COLORS.risk_high,
+        "critical": LIGHT_COLORS.risk_critical,
+    }
+    return mapping.get(level, LIGHT_COLORS.risk_read_only)
+
+
+def color_for_status(status: str) -> tuple[int, int, int]:
+    """Return the RGB tuple for a status string.
+
+    Recognized statuses: ``"running"``, ``"stopped"``,
+    ``"warning"``, ``"ok"``, ``"error"``.  Unknown statuses
+    return the info color.
+    """
+    mapping: dict[str, tuple[int, int, int]] = {
+        "running": LIGHT_COLORS.success,
+        "stopped": LIGHT_COLORS.text_secondary,
+        "warning": LIGHT_COLORS.warning,
+        "ok": LIGHT_COLORS.success,
+        "error": LIGHT_COLORS.error,
+    }
+    return mapping.get(status, LIGHT_COLORS.info)

@@ -32,7 +32,6 @@ from windows_control_center.core.errors.base import AppError, UnsupportedPlatfor
 from windows_control_center.core.logging.setup import configure_logging
 from windows_control_center.core.platform.detection import is_windows, require_windows
 from windows_control_center.modules.registry import (
-    ModuleAvailability,
     ModuleDescriptor,
     ModuleRegistry,
 )
@@ -270,6 +269,43 @@ class Bootstrap:
                     lambda key, val, c=self._container: _on_settings_changed(c, key, val)
                 )
                 return view
+            if desc.module_id == "installed_software":
+                from windows_control_center.modules.installed_software.view import (
+                    InstalledSoftwareView,
+                )
+                return InstalledSoftwareView()
+            if desc.module_id == "winget":
+                from windows_control_center.modules.winget.view import WingetView
+                return WingetView()
+            if desc.module_id == "windows_update":
+                from windows_control_center.modules.windows_update.view import WindowsUpdateView
+                return WindowsUpdateView()
+            if desc.module_id == "drivers":
+                from windows_control_center.modules.drivers.view import DriversView
+                return DriversView()
+            if desc.module_id == "network":
+                from windows_control_center.modules.network.view import NetworkView
+                return NetworkView()
+            if desc.module_id == "security":
+                from windows_control_center.modules.security.view import SecurityView
+                return SecurityView()
+            if desc.module_id == "registry_editor":
+                from windows_control_center.modules.registry_editor.view import (
+                    RegistryEditorView,
+                )
+                return RegistryEditorView()
+            if desc.module_id == "backup":
+                from windows_control_center.modules.backup.view import BackupView
+                return BackupView()
+            if desc.module_id == "cleanup":
+                from windows_control_center.modules.cleanup.view import CleanupView
+                return CleanupView()
+            if desc.module_id == "tweaks":
+                from windows_control_center.modules.tweaks.view import TweaksView
+                return TweaksView()
+            if desc.module_id == "ai_assistant":
+                from windows_control_center.modules.ai_assistant.view import AIAssistantView
+                return AIAssistantView()
             # Fallback for any future AVAILABLE module not yet handled here
             return PlannedModuleView(desc)
 
@@ -423,51 +459,21 @@ def _register_all_modules(registry: ModuleRegistry) -> None:
     """Register all planned modules. Modules not yet implemented are marked PLANNED."""
     descriptors = [
         ModuleDescriptor("home",             "Home",              nav_order=0),
-        ModuleDescriptor("system_information","System Information",nav_order=1,
-                         availability=ModuleAvailability.PLANNED, required_phase=3,
-                         unavailability_reason="Scheduled for Phase 3."),
-        ModuleDescriptor("services",         "Services",          nav_order=2,
-                         availability=ModuleAvailability.PLANNED, required_phase=4,
-                         unavailability_reason="Scheduled for Phase 4."),
-        ModuleDescriptor("startup",          "Startup Apps",      nav_order=3,
-                         availability=ModuleAvailability.PLANNED, required_phase=4,
-                         unavailability_reason="Scheduled for Phase 4."),
-        ModuleDescriptor("task_manager",     "Task Manager",      nav_order=4,
-                         availability=ModuleAvailability.PLANNED, required_phase=4,
-                         unavailability_reason="Scheduled for Phase 4."),
-        ModuleDescriptor("installed_software","Installed Software",nav_order=5,
-                         availability=ModuleAvailability.PLANNED, required_phase=5,
-                         unavailability_reason="Scheduled for Phase 5."),
-        ModuleDescriptor("winget",           "Winget",            nav_order=6,
-                         availability=ModuleAvailability.PLANNED, required_phase=5,
-                         unavailability_reason="Scheduled for Phase 5."),
-        ModuleDescriptor("windows_update",   "Windows Update",    nav_order=7,
-                         availability=ModuleAvailability.PLANNED, required_phase=5,
-                         unavailability_reason="Scheduled for Phase 5."),
-        ModuleDescriptor("drivers",          "Drivers",           nav_order=8,
-                         availability=ModuleAvailability.PLANNED, required_phase=5,
-                         unavailability_reason="Scheduled for Phase 5."),
-        ModuleDescriptor("registry_editor",  "Registry",          nav_order=9,
-                         availability=ModuleAvailability.PLANNED, required_phase=6,
-                         unavailability_reason="Scheduled for Phase 6."),
-        ModuleDescriptor("cleanup",          "Cleanup",           nav_order=10,
-                         availability=ModuleAvailability.PLANNED, required_phase=7,
-                         unavailability_reason="Scheduled for Phase 7."),
-        ModuleDescriptor("security",         "Security",          nav_order=11,
-                         availability=ModuleAvailability.PLANNED, required_phase=6,
-                         unavailability_reason="Scheduled for Phase 6."),
-        ModuleDescriptor("network",          "Network",           nav_order=12,
-                         availability=ModuleAvailability.PLANNED, required_phase=6,
-                         unavailability_reason="Scheduled for Phase 6."),
-        ModuleDescriptor("backup",           "Backup",            nav_order=13,
-                         availability=ModuleAvailability.PLANNED, required_phase=6,
-                         unavailability_reason="Scheduled for Phase 6."),
-        ModuleDescriptor("tweaks",           "Tweaks",            nav_order=14,
-                         availability=ModuleAvailability.PLANNED, required_phase=7,
-                         unavailability_reason="Scheduled for Phase 7."),
-        ModuleDescriptor("ai_assistant",     "AI Assistant",      nav_order=15,
-                         availability=ModuleAvailability.PLANNED, required_phase=8,
-                         unavailability_reason="Scheduled for Phase 8."),
+        ModuleDescriptor("system_information","System Information",nav_order=1),
+        ModuleDescriptor("services",         "Services",          nav_order=2),
+        ModuleDescriptor("startup",          "Startup Apps",      nav_order=3),
+        ModuleDescriptor("task_manager",     "Task Manager",      nav_order=4),
+        ModuleDescriptor("installed_software","Installed Software",nav_order=5),
+        ModuleDescriptor("winget",           "Winget",            nav_order=6),
+        ModuleDescriptor("windows_update",   "Windows Update",    nav_order=7),
+        ModuleDescriptor("drivers",          "Drivers",           nav_order=8),
+        ModuleDescriptor("registry_editor",  "Registry",          nav_order=9),
+        ModuleDescriptor("cleanup",          "Cleanup",           nav_order=10),
+        ModuleDescriptor("security",         "Security",          nav_order=11),
+        ModuleDescriptor("network",          "Network",           nav_order=12),
+        ModuleDescriptor("backup",           "Backup",            nav_order=13),
+        ModuleDescriptor("tweaks",           "Tweaks",            nav_order=14),
+        ModuleDescriptor("ai_assistant",     "AI Assistant",      nav_order=15),
         ModuleDescriptor("settings",         "Settings",          nav_order=16),
     ]
     for descriptor in descriptors:

@@ -110,3 +110,35 @@ jobs:
         env:
           ENABLE_INTEGRATION_TESTS: "true"
         run: pytest tests/integration -m "integration and windows_only" -v --tb=short
+
+  # -----------------------------------------------------------------------
+  # Job 5: Build .exe (Windows)
+  # -----------------------------------------------------------------------
+  build-windows:
+    name: Build Windows .exe
+    runs-on: windows-latest
+    needs: [lint-and-type-check, unit-tests-ubuntu, unit-tests-windows]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -e ".[dev,windows]"
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build .exe
+        run: py -m PyInstaller windows_control_center.spec --noconfirm --clean
+
+      - name: Upload .exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-control-center-windows
+          path: dist/WindowsControlCenter/
+          retention-days: 14

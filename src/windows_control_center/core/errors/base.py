@@ -131,3 +131,35 @@ class NetworkOperationError(AppError):
 
 class FeatureUnavailableError(AppError):
     """Raised when a requested feature is not available on the current system."""
+
+
+class InstalledSoftwareOperationError(AppError):
+    """Raised when an installed software query operation fails."""
+
+
+class SecurityOperationError(AppError):
+    """Raised when a security (Defender/firewall) operation fails."""
+
+
+class BackupOperationError(AppError):
+    """Raised when a backup or restore point operation fails."""
+
+
+class FirewallOperationError(AppError):
+    """Raised when a firewall rule operation fails."""
+
+
+class CleanupOperationError(AppError):
+    """Raised when a disk cleanup operation fails."""
+
+
+class TweakOperationError(AppError):
+    """Raised when a system tweak operation fails."""
+
+
+class OllamaConnectionError(AppError):
+    """Raised when the Ollama server cannot be reached."""
+
+
+class OllamaModelNotFoundError(AppError):
+    """Raised when a requested Ollama model is not installed."""

@@ -143,7 +143,7 @@ class StartupErrorWindow(QDialog):
             import os
 
             if os.name == "nt":
-                os.startfile(str(logs_path))  # type: ignore[attr-defined]
+                os.startfile(str(logs_path))
             else:
                 subprocess.Popen(["xdg-open", str(logs_path)])  # noqa: S603, S607
         except Exception as exc:  # noqa: BLE001

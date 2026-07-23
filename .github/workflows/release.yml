@@ -1,0 +1,153 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  # -----------------------------------------------------------------------
+  # Job 1: Run full test suite before releasing
+  # -----------------------------------------------------------------------
+  pre-release-tests:
+    name: Pre-Release Tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -e ".[dev,windows]"
+
+      - name: Ruff lint
+        run: ruff check src tests
+
+      - name: mypy type check
+        run: mypy src
+
+      - name: Run unit tests
+        run: pytest tests/unit -m unit -v --tb=short
+
+  # -----------------------------------------------------------------------
+  # Job 2: Build .exe
+  # -----------------------------------------------------------------------
+  build-exe:
+    name: Build .exe
+    runs-on: windows-latest
+    needs: pre-release-tests
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -e ".[dev,windows]"
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build .exe
+        run: py -m PyInstaller windows_control_center.spec --noconfirm --clean
+
+      - name: Upload .exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-control-center-exe
+          path: dist/WindowsControlCenter/
+
+  # -----------------------------------------------------------------------
+  # Job 3: Build installer
+  # -----------------------------------------------------------------------
+  build-installer:
+    name: Build Installer
+    runs-on: windows-latest
+    needs: build-exe
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download .exe artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-control-center-exe
+          path: dist/WindowsControlCenter/
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+
+      - name: Build installer
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          & $iscc installer\wcc_setup.iss
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-control-center-installer
+          path: installer/Output/*.exe
+
+  # -----------------------------------------------------------------------
+  # Job 4: Create GitHub Release
+  # -----------------------------------------------------------------------
+  create-release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    needs: [build-exe, build-installer]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download .exe artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-control-center-exe
+          path: dist/WindowsControlCenter/
+
+      - name: Download installer artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-control-center-installer
+          path: installer/Output/
+
+      - name: Zip .exe distribution
+        run: |
+          cd dist
+          zip -r ../WindowsControlCenter-${{ github.ref_name }}.zip WindowsControlCenter/
+
+      - name: Generate release notes
+        id: notes
+        run: |
+          # Get commits since last tag
+          PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
+          if [ -z "$PREV_TAG" ]; then
+            NOTES=$(git log --oneline --no-decorate)
+          else
+            NOTES=$(git log --oneline --no-decorate ${PREV_TAG}..HEAD)
+          fi
+          # Write to file for the release step
+          echo "$NOTES" > release_notes.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Windows Control Center ${{ github.ref_name }}"
+          body_path: release_notes.txt
+          draft: false
+          prerelease: false
+          files: |
+            WindowsControlCenter-${{ github.ref_name }}.zip
+            installer/Output/*.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
