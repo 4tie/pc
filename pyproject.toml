@@ -1,0 +1,142 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "windows-control-center"
+version = "0.1.0"
+description = "A professional Windows desktop system management application"
+requires-python = ">=3.11"
+readme = "README.md"
+license = { text = "Proprietary" }
+dependencies = [
+    "PySide6~=6.7",
+    "psutil~=5.9",
+    "pydantic~=2.7",
+    "structlog~=24.2",
+]
+
+[project.optional-dependencies]
+windows = [
+    "pywin32>=306",
+]
+dev = [
+    "pytest~=8.2",
+    "pytest-cov~=5.0",
+    "ruff~=0.4",
+    "mypy~=1.10",
+    "pre-commit~=3.7",
+    "types-psutil",
+]
+ui = [
+    # Requires a working Qt installation (Windows or Linux with Qt libs)
+    "pytest-qt~=4.4",
+]
+
+[project.scripts]
+windows-control-center = "windows_control_center.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"windows_control_center" = ["resources/**/*"]
+
+# ---------------------------------------------------------------------------
+# Ruff
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # Pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "N",   # pep8-naming
+    "SIM", # flake8-simplify
+    "TCH", # flake8-type-checking
+    "ANN", # flake8-annotations (selected rules)
+    "PT",  # flake8-pytest-style
+]
+ignore = [
+    "ANN401", # Dynamically typed expressions (Any) are disallowed
+    "B008",   # Do not perform function calls in default arguments
+    "TC001",  # Application imports used at runtime in abstract signatures
+    "TC003",  # Stdlib imports used at runtime
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["ANN", "S101"]
+
+# ---------------------------------------------------------------------------
+# mypy
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.11"
+strict = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+warn_return_any = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+strict_equality = true
+mypy_path = "src"
+exclude = ["tests/", "scripts/", "docs/"]
+
+[[tool.mypy.overrides]]
+module = ["structlog.*", "psutil.*", "win32api.*", "win32con.*", "pywintypes.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "--tb=short",
+    "-ra",
+]
+markers = [
+    "unit: Pure unit tests with no external dependencies",
+    "integration: Integration tests requiring a real system",
+    "windows_only: Tests that only run on Windows",
+    "requires_admin: Tests that require administrator privileges",
+    "slow: Tests that take more than a few seconds",
+    "ui: Tests that require a display/Qt application",
+]
+
+# ---------------------------------------------------------------------------
+# coverage
+# ---------------------------------------------------------------------------
+[tool.coverage.run]
+source = ["windows_control_center"]
+branch = true
+omit = [
+    "*/tests/*",
+    "*/conftest.py",
+    "*/__main__.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 70
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@abc.abstractmethod",
+]

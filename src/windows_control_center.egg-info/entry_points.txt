@@ -1,0 +1,2 @@
+[console_scripts]
+windows-control-center = windows_control_center.__main__:main

@@ -1,0 +1,22 @@
+Metadata-Version: 2.4
+Name: windows-control-center
+Version: 0.1.0
+Summary: A professional Windows desktop system management application
+License: Proprietary
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: PySide6~=6.7
+Requires-Dist: psutil~=5.9
+Requires-Dist: pydantic~=2.7
+Requires-Dist: structlog~=24.2
+Provides-Extra: windows
+Requires-Dist: pywin32>=306; extra == "windows"
+Provides-Extra: dev
+Requires-Dist: pytest~=8.2; extra == "dev"
+Requires-Dist: pytest-cov~=5.0; extra == "dev"
+Requires-Dist: ruff~=0.4; extra == "dev"
+Requires-Dist: mypy~=1.10; extra == "dev"
+Requires-Dist: pre-commit~=3.7; extra == "dev"
+Requires-Dist: types-psutil; extra == "dev"
+Provides-Extra: ui
+Requires-Dist: pytest-qt~=4.4; extra == "ui"

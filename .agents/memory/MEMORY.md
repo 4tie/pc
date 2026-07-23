@@ -1,0 +1,1 @@
+- [Phase 0 foundation](phase-0-foundation.md) — src-layout, Python 3.11, pytest-qt excluded, PySide6 not functional on Replit Linux
