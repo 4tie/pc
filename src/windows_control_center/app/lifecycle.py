@@ -30,6 +30,12 @@ class AppLifecycle(Enum):
     MODULES_REGISTERED = auto()
     """All module descriptors have been registered in the module registry."""
 
+    UI_STATE_RESTORED = auto()
+    """Window geometry and UI state have been restored from persistence."""
+
+    WINDOW_SHOWN = auto()
+    """The main window is visible and accepting user input."""
+
     RUNNING = auto()
     """The Qt application event loop is running."""
 

@@ -5,7 +5,7 @@
 | Phase | Title                                                    | Status      |
 |-------|----------------------------------------------------------|-------------|
 | 0     | Foundation, Engineering Rules, Tooling                   | ✅ Complete  |
-| 1     | Application Shell, Navigation, Module Loading            | ⬜ Pending  |
+| 1     | Application Shell, Navigation, Module Loading            | ✅ Complete  |
 | 2     | UI/UX Design System and Dashboard Foundation             | ⬜ Pending  |
 | 3     | Windows Core Integration, System Information             | ⬜ Pending  |
 | 4     | Services, Startup Applications, Task Manager             | ⬜ Pending  |
@@ -16,6 +16,25 @@
 | 9     | Full Integration, Hardening, Performance                 | ⬜ Pending  |
 | 10    | Packaging, Installer, CI/CD                              | ⬜ Pending  |
 | 11    | Final Audit and Release Candidate                        | ⬜ Pending  |
+
+## Phase 1 Summary
+
+- `AppState` (mutable runtime), `UiStateManager` (persistent UI geometry)
+- Full `NavigationController` (pure Python, lazy, failure-isolated) + `NavigationSidebar`
+- `NotificationService` + `NotificationStack` (6 levels, auto-dismiss, actions)
+- `TaskService` + `TaskStatusBar` + `TaskDrawer` (progress, cancel)
+- `HomeView`, `SettingsView`, `PlannedModuleView`, `ErrorModuleView`, `StartupErrorWindow`
+- `MainWindow` (sidebar + stacked widget + status bar + notification overlay, close-guard)
+- Bootstrap expanded: high-DPI, theme, crash marker, geometry restore, clean shutdown
+- 267 unit tests (174 Phase 0 + 93 new), all passing
+- Ruff and mypy clean across 85 source files
+- UI tests written for Windows CI (`tests/ui/`, auto-skipped on headless)
+
+## Next Step
+
+Reply `APPROVE PHASE 2` to begin the UI/UX Design System and Dashboard Foundation.
+
+---
 
 ## Phase 0 Summary
 
