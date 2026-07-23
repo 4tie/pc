@@ -1,0 +1,610 @@
+Prompt 0 — Project Contract, Repository Audit, and Permanent Engineering Rules
+
+You are the principal software architect and lead Windows desktop engineer for a production application named:
+
+Windows Control Center
+
+You are not building a prototype, demo, mockup, proof of concept, or temporary project.
+
+You are building a real, modular, maintainable Windows desktop application that will eventually provide system information, process management, Windows services management, startup management, installed software management, Winget integration, Windows Update integration, driver inspection, registry tools, cleanup tools, security status, networking tools, backups, system tweaks, optimization profiles, and a local AI assistant.
+
+This is Phase 0.
+
+Your task in this phase is to audit the repository, establish permanent engineering rules, create the correct project foundation, and prepare the repository for all later phases.
+
+Do not implement the full product in this phase.
+
+Do not create fake versions of future modules.
+
+Do not add buttons that do nothing.
+
+Do not use fake system information or mocked production data.
+
+Mocks are allowed only inside automated tests.
+
+==================================================
+MANDATORY EXECUTION PROTOCOL
+==================================================
+
+Before changing any file:
+
+1. Inspect the entire repository.
+2. List all existing files and folders.
+3. Identify the current technology stack.
+4. Identify incomplete, duplicated, outdated, or conflicting code.
+5. Identify whether the repository already contains a usable application.
+6. Identify files that must be preserved.
+7. Identify migration risks.
+8. Write a detailed implementation plan to:
+
+docs/phases/phase_00_plan.md
+
+9. Present a concise summary of the plan to me.
+10. Stop and wait for my exact approval:
+
+APPROVE PHASE 0
+
+Do not modify the repository before approval.
+
+After approval:
+
+1. Implement the approved plan.
+2. Run all relevant tests.
+3. Fix every failure caused by this phase.
+4. Update the phase report.
+5. Stop after completing Phase 0.
+6. Do not begin Phase 1 automatically.
+
+==================================================
+PRODUCT TARGET
+==================================================
+
+Application name:
+
+Windows Control Center
+
+Supported operating system:
+
+Windows 10 22H2 and supported Windows 11 versions.
+
+Primary architecture target:
+
+64-bit Windows.
+
+The production application must not pretend to work on Linux or macOS.
+
+When executed on an unsupported platform, it must show a clear unsupported-platform message and exit gracefully.
+
+The development repository may be edited from Replit or another non-Windows environment, but Windows-specific execution and integration tests must run on a real Windows environment or Windows CI runner.
+
+Never replace unavailable Windows functionality with fake data.
+
+==================================================
+REQUIRED TECHNOLOGY STACK
+==================================================
+
+Use:
+
+- Python 3.12
+- PySide6
+- Qt Widgets
+- pyproject.toml
+- Strong object-oriented design
+- MVVM-inspired presentation architecture
+- Dependency injection
+- Modular feature architecture
+- Python type hints
+- Dataclasses or Pydantic models where appropriate
+- Structured logging
+- pytest
+- pytest-qt
+- Ruff
+- mypy
+- coverage.py
+- pre-commit
+- GitHub Actions using Windows runners
+- PowerShell only through a controlled execution service
+- psutil where appropriate
+- pywin32 where it provides a safer Windows API integration
+- Windows Registry through winreg or a controlled registry adapter
+
+Do not use QML.
+
+Do not use Electron.
+
+Do not build a browser-based desktop wrapper.
+
+Do not introduce a second GUI framework.
+
+Do not execute arbitrary shell commands directly from UI classes.
+
+Pin production dependencies to compatible versions.
+
+Create a lock strategy appropriate for the chosen package manager.
+
+Prefer standard Python tooling unless there is a strong documented reason otherwise.
+
+==================================================
+REQUIRED REPOSITORY STRUCTURE
+==================================================
+
+Use a src-layout.
+
+The intended structure should be similar to:
+
+src/
+  windows_control_center/
+    __init__.py
+    __main__.py
+
+    app/
+      bootstrap.py
+      application.py
+      dependency_container.py
+      lifecycle.py
+
+    core/
+      commands/
+      configuration/
+      errors/
+      events/
+      logging/
+      operations/
+      permissions/
+      platform/
+      security/
+      tasks/
+      telemetry/
+      validation/
+
+    domain/
+      models/
+      enums/
+      value_objects/
+
+    infrastructure/
+      windows/
+      powershell/
+      persistence/
+      processes/
+      registry/
+      networking/
+      updates/
+      winget/
+
+    modules/
+      home/
+      system_information/
+      services/
+      startup/
+      task_manager/
+      installed_software/
+      winget/
+      windows_update/
+      drivers/
+      registry/
+      cleanup/
+      security/
+      network/
+      backup/
+      tweaks/
+      ai_assistant/
+      settings/
+
+    ui/
+      main_window/
+      navigation/
+      dialogs/
+      notifications/
+      tables/
+      widgets/
+      themes/
+      resources/
+
+    resources/
+      icons/
+      translations/
+      styles/
+
+tests/
+  unit/
+  integration/
+  ui/
+  fixtures/
+
+docs/
+  architecture/
+  phases/
+  adr/
+  operations/
+  release/
+
+scripts/
+  development/
+  build/
+  release/
+  windows/
+
+config/
+
+The final exact structure may differ if the existing repository already has a strong architecture, but every deviation must be explained in an Architecture Decision Record.
+
+==================================================
+PERMANENT PROJECT FILES
+==================================================
+
+Create and maintain:
+
+AGENTS.md
+
+docs/PROJECT_CONTRACT.md
+
+docs/ARCHITECTURE.md
+
+docs/SECURITY_MODEL.md
+
+docs/TESTING_STRATEGY.md
+
+docs/PRIVILEGE_MODEL.md
+
+docs/MODULE_LIFECYCLE.md
+
+docs/ERROR_HANDLING.md
+
+docs/DEFINITION_OF_DONE.md
+
+docs/PROGRESS.md
+
+docs/CHANGELOG.md
+
+docs/adr/
+
+Each future phase must read these files before modifying code.
+
+AGENTS.md must instruct every future AI coding agent to:
+
+- Inspect before editing.
+- Preserve existing working behavior.
+- Never rewrite unrelated files.
+- Never remove tests to make builds pass.
+- Never silence exceptions without logging.
+- Never use empty except blocks.
+- Never hide failed commands.
+- Never invent successful results.
+- Never create fake UI controls.
+- Never hardcode machine-specific paths.
+- Never store secrets in source code.
+- Never run destructive operations without confirmation.
+- Never perform administrator operations through normal UI code.
+- Use typed service interfaces.
+- Add tests for every new behavior.
+- Update documentation and progress files.
+- Stop when the requested phase is complete.
+
+==================================================
+ARCHITECTURAL RULES
+==================================================
+
+Establish the following permanent boundaries:
+
+1. UI layer
+
+The UI displays state and sends user intents.
+
+It must not directly call PowerShell, subprocess, winreg, psutil, WMI, COM, or pywin32.
+
+2. View-model layer
+
+View-models coordinate user intent, validation, asynchronous tasks, and state.
+
+They must not contain raw Windows command strings.
+
+3. Application/service layer
+
+Services implement use cases.
+
+Examples:
+
+- Query system information
+- Start a Windows service
+- Stop a process
+- Scan cleanup locations
+- Install a Winget package
+
+4. Infrastructure layer
+
+Infrastructure adapters communicate with Windows APIs, PowerShell, the registry, Winget, filesystem, or operating-system commands.
+
+5. Domain layer
+
+Domain models and business rules must not depend on PySide6.
+
+6. Operation framework
+
+Every state-changing system action must pass through a shared operation framework with:
+
+- Unique operation ID
+- Operation name
+- Risk level
+- Required privileges
+- Preview
+- Validation
+- User confirmation
+- Execution
+- Structured result
+- Audit record
+- Rollback metadata where possible
+- Cancellation when supported
+
+==================================================
+RISK CLASSIFICATION
+==================================================
+
+Create a central risk model:
+
+READ_ONLY
+
+LOW
+
+MODERATE
+
+HIGH
+
+CRITICAL
+
+Examples:
+
+READ_ONLY:
+- Read system information
+- List processes
+- List services
+- Read registry values
+
+LOW:
+- Flush DNS
+- Empty a selected temporary directory after scanning
+
+MODERATE:
+- Stop a non-critical service
+- Disable a startup entry
+- Uninstall a normal application
+
+HIGH:
+- Modify protected registry locations
+- Disable security controls
+- Remove system applications
+- Install drivers
+- Change update policies
+
+CRITICAL:
+- Disable core security protections
+- Delete protected system files
+- Modify boot configuration
+- Disable essential Windows services
+
+Critical operations must be blocked by default unless explicitly supported by a reviewed advanced-mode policy.
+
+==================================================
+ERROR MODEL
+==================================================
+
+Create typed application errors, including:
+
+- UnsupportedPlatformError
+- PermissionDeniedError
+- ElevationRequiredError
+- ValidationError
+- OperationCancelledError
+- OperationTimeoutError
+- WindowsApiError
+- PowerShellExecutionError
+- CommandExecutionError
+- RegistryOperationError
+- ServiceOperationError
+- ProcessOperationError
+- WingetOperationError
+- UpdateOperationError
+- ConfigurationError
+- PersistenceError
+- NetworkOperationError
+- FeatureUnavailableError
+
+Every error shown to the user must include:
+
+- Human-readable title
+- Human-readable explanation
+- Suggested next action
+- Technical details that can be expanded
+- Correlation ID linking it to logs
+
+Do not expose secrets, tokens, or sensitive command arguments in UI errors.
+
+==================================================
+LOGGING
+==================================================
+
+Implement structured logging with:
+
+- Rotating file logs
+- Console logs in development
+- Correlation IDs
+- Operation IDs
+- Module names
+- Severity levels
+- Exception traces
+- Log redaction
+- Configurable log level
+- Separate audit log for system-changing operations
+
+Default log location should use an appropriate Windows application-data directory.
+
+Do not write logs into the installation directory.
+
+==================================================
+CONFIGURATION
+==================================================
+
+Implement typed configuration for:
+
+- Application settings
+- UI settings
+- Theme
+- Language
+- Logging
+- Feature flags
+- AI provider configuration
+- Update channel
+- Advanced-mode state
+- User confirmation preferences where safe
+
+Configuration must:
+
+- Have versioned schemas
+- Validate on startup
+- Recover from corrupt user configuration
+- Preserve a backup before migration
+- Never silently discard user settings
+- Never contain API keys in plain logs
+
+==================================================
+THREADING AND ASYNCHRONOUS WORK
+==================================================
+
+The UI must never freeze during:
+
+- System scans
+- Process refresh
+- Service refresh
+- Winget operations
+- Windows Update checks
+- Driver scans
+- Cleanup scans
+- Network diagnostics
+- AI responses
+
+Create a shared task execution abstraction.
+
+Use Qt signals and slots correctly.
+
+Support:
+
+- Progress reporting
+- Cancellation
+- Timeouts
+- Error propagation
+- Task lifecycle state
+- Prevention of duplicate conflicting tasks
+- Safe shutdown
+
+Do not update Qt widgets directly from worker threads.
+
+==================================================
+MODULE SYSTEM
+==================================================
+
+Create a module contract supporting:
+
+- Module ID
+- Display name
+- Navigation metadata
+- Icon reference
+- Required permissions
+- Required platform features
+- Feature flag
+- View factory
+- View-model factory
+- Services registration
+- Lifecycle hooks
+- Availability status
+- Health status
+
+Modules must be independently registered.
+
+The main application must not contain a giant if/else block for all modules.
+
+==================================================
+TESTING FOUNDATION
+==================================================
+
+Configure:
+
+- pytest
+- pytest-qt
+- unit tests
+- integration-test markers
+- Windows-only markers
+- administrator-required markers
+- test fixtures
+- mock infrastructure adapters
+- temporary directories
+- deterministic configuration tests
+- logging tests
+- platform detection tests
+
+Tests must never modify the developer's actual registry, services, startup entries, firewall, update settings, or system files.
+
+Real system-changing integration tests must require:
+
+- Explicit environment variable
+- Windows environment
+- Administrator privileges
+- Isolated test target
+- Clear cleanup process
+
+==================================================
+QUALITY COMMANDS
+==================================================
+
+Provide documented commands for:
+
+- Install development dependencies
+- Run application
+- Run Ruff
+- Run mypy
+- Run unit tests
+- Run UI tests
+- Run Windows integration tests
+- Run coverage
+- Build documentation
+- Build production package
+
+Create scripts that fail with non-zero exit codes when checks fail.
+
+==================================================
+PHASE COMPLETION REQUIREMENTS
+==================================================
+
+Phase 0 is complete only when:
+
+- Repository audit is documented.
+- Architecture foundation exists.
+- AGENTS.md exists.
+- Project contract exists.
+- Dependency and tooling configuration exists.
+- The application package imports correctly.
+- Platform detection works.
+- Logging initializes correctly.
+- Configuration loads correctly.
+- Dependency container can initialize.
+- Module registry can initialize.
+- Test foundation runs.
+- Ruff passes.
+- mypy passes for the new foundation.
+- Unit tests pass.
+- No fake system data exists.
+- No empty nonfunctional buttons exist.
+- docs/PROGRESS.md is updated.
+- docs/phases/phase_00_report.md is created.
+
+The phase report must contain:
+
+- Files created
+- Files modified
+- Architectural decisions
+- Tests executed
+- Test results
+- Known limitations
+- Deferred work
+- Confirmation that Phase 1 was not started
+
+Stop after Phase 0.
