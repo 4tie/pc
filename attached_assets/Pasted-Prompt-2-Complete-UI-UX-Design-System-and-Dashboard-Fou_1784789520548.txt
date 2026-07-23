@@ -1,0 +1,286 @@
+Prompt 2 — Complete UI/UX Design System and Dashboard Foundation
+
+Continue the Windows Control Center repository.
+
+This is Phase 2.
+
+Read all permanent project documents and the reports for Phase 0 and Phase 1.
+
+Do not rebuild the application shell.
+
+Do not change architectural boundaries.
+
+Your goal is to create the complete reusable visual design system and implement the Home dashboard using real system data interfaces.
+
+Before editing:
+
+1. Verify previous tests.
+2. Audit visual inconsistencies.
+3. Write docs/phases/phase_02_plan.md.
+4. Present the plan.
+5. Wait for:
+
+APPROVE PHASE 2
+
+==================================================
+DESIGN DIRECTION
+==================================================
+
+The application should feel like a professional Windows utility, not a generic website placed inside a desktop window.
+
+Use:
+
+- Clear information hierarchy
+- Compact but readable layouts
+- Professional spacing
+- Consistent controls
+- Strong table readability
+- Native-feeling interactions
+- Dark and light themes
+- High-DPI-safe icons
+- Accessible contrast
+- Clear destructive-action styling
+- Minimal unnecessary animation
+
+Avoid:
+
+- Oversized marketing cards
+- Excessive gradients
+- Glass effects that reduce readability
+- Tiny low-contrast text
+- Random component styles
+- Emoji as primary interface icons
+- Website-style responsive behavior that breaks desktop workflows
+
+==================================================
+DESIGN TOKENS
+==================================================
+
+Create centralized tokens for:
+
+- Spacing
+- Border radius
+- Typography
+- Control heights
+- Icon sizes
+- Shadows
+- Semantic colors
+- Risk levels
+- Status levels
+- Table density
+- Animation duration
+
+Do not hardcode styling independently in every module.
+
+==================================================
+REUSABLE COMPONENTS
+==================================================
+
+Implement reusable components for:
+
+- Page header
+- Section header
+- Metric card
+- Status card
+- Risk badge
+- Health badge
+- Filter bar
+- Search field
+- Sortable table
+- Empty state
+- Loading state
+- Error state
+- Partial-data state
+- Permission-required state
+- Unsupported-feature state
+- Confirmation dialog
+- Operation preview dialog
+- Operation-result dialog
+- Expandable technical details
+- Progress display
+- Inline warning
+- Setting row
+- Key/value information panel
+- Copyable value
+- Refresh control
+- Last-updated indicator
+
+Components must be keyboard accessible.
+
+==================================================
+TABLE SYSTEM
+==================================================
+
+Create a production table system suitable for:
+
+- Processes
+- Services
+- Installed software
+- Startup applications
+- Network connections
+- Updates
+- Drivers
+
+Required capabilities:
+
+- Sorting
+- Search
+- Filtering
+- Column visibility
+- Resizable columns
+- Persistent column widths
+- Row selection
+- Multi-selection where safe
+- Context menu
+- Loading state
+- Empty state
+- Error state
+- Large dataset performance
+- Copy selected values
+- Export visible data to CSV where appropriate
+
+Do not create a completely different table implementation for every module.
+
+==================================================
+THEME SYSTEM
+==================================================
+
+Implement:
+
+- System theme
+- Light theme
+- Dark theme
+- Runtime switching
+- Persistent selection
+- Correct icon variation
+- Semantic colors in both themes
+- High-contrast-safe state presentation
+
+The selected theme must apply without restarting the application.
+
+==================================================
+HOME DASHBOARD
+==================================================
+
+Implement the Home dashboard using read-only service interfaces.
+
+Display:
+
+- Windows edition and build
+- Device name
+- Activation state when safely available
+- Current user
+- Administrator status
+- CPU name
+- Current CPU usage
+- GPU names
+- Current GPU usage when reliably available
+- Installed RAM
+- Current RAM usage
+- Disk volumes and usage
+- Primary network adapter
+- Current upload/download rate
+- Battery status on supported devices
+- System uptime
+- Security summary
+- Pending update summary
+- Application health
+- Recent completed operations
+
+Requirements:
+
+- No fake values.
+- Unknown values must display “Unavailable” with a reason.
+- Do not display zero as a substitute for unavailable data.
+- Every section must have a refresh timestamp.
+- Individual sections may fail without breaking the dashboard.
+- Expensive data should load asynchronously.
+- The dashboard must remain responsive.
+- Current rates must use controlled sampling rather than blocking loops.
+
+Temperatures:
+
+- Display temperatures only if a reliable installed provider exposes them.
+- Do not fabricate CPU or GPU temperatures.
+- If unavailable, explain that Windows does not expose the value through the current provider.
+
+GPU metrics:
+
+- Use a provider abstraction.
+- Support safe fallbacks.
+- Do not depend on NVIDIA-only behavior for the entire dashboard.
+
+==================================================
+RESPONSIVE DESKTOP LAYOUT
+==================================================
+
+Support common desktop sizes:
+
+- 1280×720 minimum usable target
+- 1366×768
+- 1920×1080
+- 2560×1440
+- High-DPI scaling
+
+The dashboard must avoid:
+
+- Clipped labels
+- Overlapping cards
+- Horizontal overflow caused by fixed widths
+- Tiny unreadable panels
+- Invisible actions
+
+==================================================
+ACCESSIBILITY
+==================================================
+
+Implement:
+
+- Keyboard focus visibility
+- Logical tab order
+- Accessible names
+- Tooltips for icon-only buttons
+- Non-color-only status indicators
+- Scalable text where practical
+- Screen-reader-friendly labels where Qt supports them
+
+==================================================
+TESTING
+==================================================
+
+Add tests for:
+
+- Themes
+- Theme persistence
+- Token loading
+- Table sorting
+- Table filtering
+- Table state persistence
+- Loading states
+- Error states
+- Partial dashboard failures
+- Unavailable metrics
+- Dashboard refresh
+- DPI-safe sizing logic
+- No fake fallback values
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 2 is complete only when:
+
+- Design system is reusable.
+- Home dashboard uses real provider interfaces.
+- Missing values are represented honestly.
+- Dark and light themes work.
+- Tables provide consistent behavior.
+- UI remains responsive.
+- Previous tests still pass.
+- Ruff passes.
+- mypy passes.
+- UI tests pass.
+- docs/phases/phase_02_report.md exists.
+- docs/PROGRESS.md is updated.
+
+Stop after Phase 2.
