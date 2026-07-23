@@ -1,0 +1,294 @@
+Prompt 1 — Application Shell, Navigation, Module Loading, and State Management
+
+Continue the existing Windows Control Center repository.
+
+This is Phase 1.
+
+Read these files before doing anything:
+
+- AGENTS.md
+- docs/PROJECT_CONTRACT.md
+- docs/ARCHITECTURE.md
+- docs/SECURITY_MODEL.md
+- docs/TESTING_STRATEGY.md
+- docs/DEFINITION_OF_DONE.md
+- docs/PROGRESS.md
+- docs/phases/phase_00_report.md
+
+Do not recreate the project.
+
+Do not replace the existing architecture.
+
+Do not modify unrelated files.
+
+Your goal is to implement the production-quality application shell, main window, navigation system, application lifecycle, module loading, global notifications, task status, and persistent UI state.
+
+==================================================
+MANDATORY PHASE PROTOCOL
+==================================================
+
+Before editing:
+
+1. Audit the current Phase 0 implementation.
+2. Verify all Phase 0 checks still pass.
+3. Identify integration risks.
+4. Write:
+
+docs/phases/phase_01_plan.md
+
+5. Present the plan.
+6. Wait for:
+
+APPROVE PHASE 1
+
+After approval, implement and test the phase.
+
+Do not begin Phase 2.
+
+==================================================
+APPLICATION STARTUP
+==================================================
+
+Implement a clear startup flow:
+
+1. Initialize early logging.
+2. Detect supported platform.
+3. Load and validate configuration.
+4. Apply high-DPI settings.
+5. Initialize translations.
+6. Initialize theme.
+7. Build dependency container.
+8. Discover and register modules.
+9. Validate module dependencies.
+10. Create main window.
+11. Restore safe window state.
+12. Start background health checks.
+13. Show the application.
+14. Record startup completion.
+
+Handle startup failures with a dedicated startup error window.
+
+The startup error window must provide:
+
+- Clear explanation
+- Correlation ID
+- Open logs folder
+- Copy diagnostic information
+- Exit application
+
+==================================================
+MAIN WINDOW
+==================================================
+
+Create a modern Qt Widgets main window with:
+
+- Custom application header
+- Left sidebar navigation
+- Main content area
+- Optional contextual right panel
+- Bottom status area
+- Global notification area
+- Global background-task indicator
+- Connection/status indicators where relevant
+- Window controls compatible with Windows
+- Minimum usable window size
+- Correct maximized behavior
+- Multi-monitor-safe restore behavior
+- High-DPI support
+
+Do not implement fragile custom native window decorations unless required.
+
+Prefer reliable Windows behavior over unnecessary visual complexity.
+
+==================================================
+NAVIGATION
+==================================================
+
+Create navigation entries for:
+
+- Home
+- System Information
+- Services
+- Startup Apps
+- Task Manager
+- Installed Software
+- Winget
+- Windows Update
+- Drivers
+- Registry
+- Cleanup
+- Security
+- Network
+- Backup
+- Tweaks
+- AI Assistant
+- Settings
+
+Requirements:
+
+- Navigation is populated from the module registry.
+- Navigation supports module groups.
+- Current page is clearly selected.
+- Keyboard navigation works.
+- Tooltips exist for collapsed navigation.
+- Sidebar can collapse and expand.
+- Sidebar state persists.
+- Navigation does not recreate expensive pages unnecessarily.
+- Lazy loading is allowed.
+- Module initialization failures must not crash the entire application.
+- Unavailable modules must display a clear availability state.
+- Do not display functional-looking controls for unimplemented modules.
+
+For modules that will be implemented in later phases, use a deliberate unavailable-module view containing:
+
+- Module name
+- “Scheduled for a later implementation phase”
+- Required phase number
+- No fake action buttons
+- No fake data
+
+==================================================
+APPLICATION STATE
+==================================================
+
+Create a typed application-state system covering:
+
+- Active module
+- Navigation state
+- Current theme
+- Window geometry
+- Window state
+- Running background tasks
+- Global notifications
+- Administrator/elevation status
+- Advanced-mode status
+- Application health
+- Module health
+- Offline/online status where relevant
+
+Avoid unrestricted mutable global state.
+
+Use explicit state stores or services registered in the dependency container.
+
+==================================================
+GLOBAL NOTIFICATIONS
+==================================================
+
+Implement reusable notifications:
+
+- Information
+- Success
+- Warning
+- Error
+- Progress
+- Persistent action-required notification
+
+Notifications must support:
+
+- Title
+- Message
+- Timestamp
+- Module origin
+- Correlation ID
+- Optional safe action
+- Dismissal
+- Automatic timeout for suitable notification types
+- Accessibility labels
+
+Do not use modal dialogs for every minor message.
+
+==================================================
+GLOBAL TASK EXPERIENCE
+==================================================
+
+Implement a shared UI for background tasks:
+
+- Task name
+- Current status
+- Progress
+- Start time
+- Module
+- Cancel action when supported
+- Error details
+- Completion status
+
+Closing the main window while operations are running must trigger a safe shutdown decision.
+
+The application must not terminate in the middle of a dangerous operation without warning.
+
+==================================================
+LIFECYCLE
+==================================================
+
+Implement:
+
+- Clean startup
+- Clean shutdown
+- Module shutdown hooks
+- Background-task cancellation
+- Log flush
+- Configuration persistence
+- Safe restoration of window state
+- Crash marker or unclean-shutdown detection
+- Optional recovery message on next launch
+
+==================================================
+SETTINGS PAGE FOUNDATION
+==================================================
+
+Implement only foundational application settings in this phase:
+
+- Theme selection
+- System/light/dark theme
+- Language-ready selector
+- Start minimized option
+- Confirm before exiting with active tasks
+- Log level in advanced settings
+- Open logs directory
+- Reset UI layout
+- Application version information
+
+Do not implement future module-specific settings yet.
+
+==================================================
+UI TESTS
+==================================================
+
+Add tests for:
+
+- Application startup
+- Main-window creation
+- Navigation rendering
+- Navigation selection
+- Sidebar collapsing
+- Safe state restoration
+- Corrupt window-state recovery
+- Notification behavior
+- Unavailable-module behavior
+- Module initialization failure isolation
+- Settings persistence
+- Safe shutdown with and without active tasks
+
+==================================================
+PHASE COMPLETION
+==================================================
+
+Phase 1 is complete only when:
+
+- Application starts on a supported Windows environment.
+- Unsupported platforms fail clearly.
+- Main window is functional.
+- Navigation is driven by registered modules.
+- UI state persists safely.
+- Notifications work.
+- Background-task display works.
+- No page contains fake metrics.
+- No page contains nonfunctional action buttons.
+- Phase 0 tests still pass.
+- Ruff passes.
+- mypy passes.
+- New unit and UI tests pass.
+- docs/PROGRESS.md is updated.
+- docs/phases/phase_01_report.md exists.
+
+Stop after Phase 1.
