@@ -1,0 +1,114 @@
+# Environment & Configuration
+.env
+config/
+.vscode_settings.json
+
+# Virtual Environments
+4tie/
+venv/
+env/
+.venv/
+*.venv/
+pyvenv.cfg
+env.bak/
+venv.bak/
+
+# Python Cache & Build Artifacts
+__pycache__/
+*/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.installed.cfg
+*.whl
+
+# Coverage & Testing
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+
+# Type Checking
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+
+# Linting & Formatting
+.ruff_cache/
+.flake8
+.pylintrc
+
+# IDE & Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# OS-Specific Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Temporary & Platform-Specific Files
+attached_assets/
+zipFile.zip
+.replit
+replit.md
+replit.nix
+.python-version
+*.tmp
+*.log
+*.bak
+*.cache
+*.pid
+*.seed
+*.pid.lock
+
+# PyInstaller
+*.spec
+build/
+!windows_control_center.spec
+
+# Distribution & Packaging
+*.tar.gz
+*.zip
+*.rar
+*.7z
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Misc
+*.orig
