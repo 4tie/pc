@@ -15,9 +15,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from windows_control_center.core.operations.manager import OperationManager
 from windows_control_center.modules.registry_editor.viewmodel import RegistryEditorViewModel
 from windows_control_center.ui.design.tokens import FontSize, Spacing
 from windows_control_center.ui.tables.sortable_table import SortableTable
+from windows_control_center.ui.widgets.loading_overlay import LoadingOverlay
 from windows_control_center.ui.widgets.page_header import PageHeader
 
 _log: Any = structlog.get_logger(__name__)
@@ -27,11 +29,17 @@ _VALUE_COLUMNS = ["Name", "Type", "Data"]
 
 
 class RegistryEditorView(QWidget):
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        operation_manager: OperationManager | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self.setAccessibleName("Registry Editor")
-        self._vm = RegistryEditorViewModel()
+        self._vm = RegistryEditorViewModel(operation_manager=operation_manager, parent=self)
+        self._loading_overlay: LoadingOverlay | None = None
         self._build_ui()
+        self._connect_signals()
         self._navigate()
 
     def _build_ui(self) -> None:
@@ -87,6 +95,11 @@ class RegistryEditorView(QWidget):
 
         self._keys_table.row_selected.connect(self._on_key_selected)
 
+    def _connect_signals(self) -> None:
+        """Connect viewmodel signals to UI updates."""
+        self._vm.loading_changed.connect(self._on_loading_changed)
+        self._vm.operation_failed.connect(self._on_operation_failed)
+
     def _navigate(self) -> None:
         try:
             keys, values = self._vm.navigate_to(
@@ -129,3 +142,19 @@ class RegistryEditorView(QWidget):
         new_path = f"{current}\\{key_name}" if current else key_name
         self._vm.navigate_to(self._vm._current_hive, new_path)
         self._navigate()
+
+    def _on_loading_changed(self, loading: bool) -> None:
+        """Handle loading state change."""
+        if loading:
+            if not self._loading_overlay:
+                self._loading_overlay = LoadingOverlay("Loading registry...", parent=self)
+                self._loading_overlay.show_overlay()
+        else:
+            if self._loading_overlay:
+                self._loading_overlay.hide_overlay()
+                self._loading_overlay = None
+
+    def _on_operation_failed(self, error: Exception) -> None:
+        """Handle operation failure."""
+        _log.error("registry_operation_failed", error=str(error))
+        self._status_label.setText(f"Error: {error}")

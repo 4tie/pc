@@ -186,6 +186,7 @@ class Bootstrap:
         # Build runtime services
         from windows_control_center.app.state import AppState
         from windows_control_center.app.ui_state import UiStateManager
+        from windows_control_center.core.operations.manager import OperationManager
         from windows_control_center.ui.notifications.model import NotificationService
         from windows_control_center.ui.tasks.model import TaskService
 
@@ -201,6 +202,10 @@ class Bootstrap:
 
         task_service = TaskService()
         self._container.register(TaskService, task_service)
+
+        # Register OperationManager for async operations
+        operation_manager = OperationManager(parent=app)
+        self._container.register(OperationManager, operation_manager)
 
         # Detect unclean shutdown from previous session
         crash_marker_path = self._crash_marker_path()
@@ -252,6 +257,11 @@ class Bootstrap:
         def _view_factory(desc: ModuleDescriptor) -> object:
             if desc.module_id == "home":
                 return HomeView()
+            if desc.module_id == "system_information":
+                from windows_control_center.modules.system_information.view import (
+                    SystemInformationView,
+                )
+                return SystemInformationView()
             if desc.module_id == "settings":
                 logs_path = (
                     self._log_dir
@@ -280,12 +290,24 @@ class Bootstrap:
             if desc.module_id == "windows_update":
                 from windows_control_center.modules.windows_update.view import WindowsUpdateView
                 return WindowsUpdateView()
+            if desc.module_id == "services":
+                from windows_control_center.modules.services.view import ServicesView
+                operation_manager = self._container.resolve(OperationManager)
+                return ServicesView(operation_manager=operation_manager)
+            if desc.module_id == "startup":
+                from windows_control_center.modules.startup.view import StartupView
+                return StartupView()
+            if desc.module_id == "task_manager":
+                from windows_control_center.modules.task_manager.view import TaskManagerView
+                return TaskManagerView()
             if desc.module_id == "drivers":
                 from windows_control_center.modules.drivers.view import DriversView
-                return DriversView()
+                operation_manager = self._container.resolve(OperationManager)
+                return DriversView(operation_manager=operation_manager)
             if desc.module_id == "network":
                 from windows_control_center.modules.network.view import NetworkView
-                return NetworkView()
+                operation_manager = self._container.resolve(OperationManager)
+                return NetworkView(operation_manager=operation_manager)
             if desc.module_id == "security":
                 from windows_control_center.modules.security.view import SecurityView
                 return SecurityView()
@@ -293,7 +315,8 @@ class Bootstrap:
                 from windows_control_center.modules.registry_editor.view import (
                     RegistryEditorView,
                 )
-                return RegistryEditorView()
+                operation_manager = self._container.resolve(OperationManager)
+                return RegistryEditorView(operation_manager=operation_manager)
             if desc.module_id == "backup":
                 from windows_control_center.modules.backup.view import BackupView
                 return BackupView()
@@ -325,7 +348,7 @@ class Bootstrap:
         # Create main window (import kept local to defer Qt deps to Windows-only path)
         # mypy quirk: cannot resolve local imports inside deeply-nested closures;
         # checked clean when run directly — see phase_01_plan.md.
-        from windows_control_center.ui.main_window import MainWindow  # type: ignore[attr-defined]
+        from windows_control_center.ui.main_window import MainWindow
 
         window = MainWindow(
             app_state=app_state,
@@ -458,23 +481,23 @@ def _on_settings_changed(container: DependencyContainer, key: str, value: object
 def _register_all_modules(registry: ModuleRegistry) -> None:
     """Register all planned modules. Modules not yet implemented are marked PLANNED."""
     descriptors = [
-        ModuleDescriptor("home",             "Home",              nav_order=0),
-        ModuleDescriptor("system_information","System Information",nav_order=1),
-        ModuleDescriptor("services",         "Services",          nav_order=2),
-        ModuleDescriptor("startup",          "Startup Apps",      nav_order=3),
-        ModuleDescriptor("task_manager",     "Task Manager",      nav_order=4),
-        ModuleDescriptor("installed_software","Installed Software",nav_order=5),
-        ModuleDescriptor("winget",           "Winget",            nav_order=6),
-        ModuleDescriptor("windows_update",   "Windows Update",    nav_order=7),
-        ModuleDescriptor("drivers",          "Drivers",           nav_order=8),
-        ModuleDescriptor("registry_editor",  "Registry",          nav_order=9),
-        ModuleDescriptor("cleanup",          "Cleanup",           nav_order=10),
-        ModuleDescriptor("security",         "Security",          nav_order=11),
-        ModuleDescriptor("network",          "Network",           nav_order=12),
-        ModuleDescriptor("backup",           "Backup",            nav_order=13),
-        ModuleDescriptor("tweaks",           "Tweaks",            nav_order=14),
-        ModuleDescriptor("ai_assistant",     "AI Assistant",      nav_order=15),
-        ModuleDescriptor("settings",         "Settings",          nav_order=16),
+        ModuleDescriptor("home",             "Home",              icon_ref="🏠", nav_order=0),
+        ModuleDescriptor("system_information","System Information",icon_ref="ℹ️", nav_order=1),
+        ModuleDescriptor("services",         "Services",          icon_ref="⚙️", nav_order=2),
+        ModuleDescriptor("startup",          "Startup Apps",      icon_ref="🚀", nav_order=3),
+        ModuleDescriptor("task_manager",     "Task Manager",      icon_ref="📊", nav_order=4),
+        ModuleDescriptor("installed_software","Installed Software",icon_ref="📦", nav_order=5),
+        ModuleDescriptor("winget",           "Winget",            icon_ref="📥", nav_order=6),
+        ModuleDescriptor("windows_update",   "Windows Update",    icon_ref="🔄", nav_order=7),
+        ModuleDescriptor("drivers",          "Drivers",           icon_ref="🔧", nav_order=8),
+        ModuleDescriptor("registry_editor",  "Registry",          icon_ref="🗂️", nav_order=9),
+        ModuleDescriptor("cleanup",          "Cleanup",           icon_ref="🧹", nav_order=10),
+        ModuleDescriptor("security",         "Security",          icon_ref="🔒", nav_order=11),
+        ModuleDescriptor("network",          "Network",           icon_ref="🌐", nav_order=12),
+        ModuleDescriptor("backup",           "Backup",            icon_ref="💾", nav_order=13),
+        ModuleDescriptor("tweaks",           "Tweaks",            icon_ref="⚡", nav_order=14),
+        ModuleDescriptor("ai_assistant",     "AI Assistant",      icon_ref="🤖", nav_order=15),
+        ModuleDescriptor("settings",         "Settings",          icon_ref="⚙️", nav_order=16),
     ]
     for descriptor in descriptors:
         registry.register(descriptor)

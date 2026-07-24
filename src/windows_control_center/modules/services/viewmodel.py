@@ -5,8 +5,10 @@ from __future__ import annotations
 from typing import Any
 
 import structlog
+from PySide6.QtCore import QObject, Signal
 
 from windows_control_center.core.commands.executor import CommandExecutor
+from windows_control_center.core.operations.manager import OperationManager
 from windows_control_center.core.operations.model import (
     OperationRequest,
     OperationResult,
@@ -18,18 +20,59 @@ from windows_control_center.domain.models.system import ServiceInfo
 _log: Any = structlog.get_logger(__name__)
 
 
-class ServicesViewModel:
+class ServicesViewModel(QObject):
+    # Signals for async operations
+    services_loaded = Signal(list)  # list[ServiceInfo]
+    loading_changed = Signal(bool)  # is_loading
+    operation_finished = Signal(object)  # OperationResult
+    operation_failed = Signal(object)  # Exception
+
     def __init__(
         self,
         manager: WindowsServiceManager | None = None,
+        operation_manager: OperationManager | None = None,
+        parent: QObject | None = None,
     ) -> None:
-        self._manager = manager or WindowsServiceManager(executor=CommandExecutor())
+        super().__init__(parent)
+        self._manager = manager or WindowsServiceManager(
+            executor=CommandExecutor(),
+            operation_manager=operation_manager,
+            parent=self,
+        )
         self._services: list[ServiceInfo] = []
         self._filter_text: str = ""
+        self._loading = False
+
+        # Connect to service manager signals
+        self._manager.services_loaded.connect(self._on_services_loaded)
+        self._manager.operation_failed.connect(self._on_operation_failed)
 
     def load_services(self) -> list[ServiceInfo]:
+        """Synchronous method - kept for backward compatibility."""
         self._services = self._manager.list_services()
         return self.get_filtered_services()
+
+    def load_services_async(self) -> None:
+        """Async method - emits services_loaded signal when complete."""
+        self._set_loading(True)
+        self._manager.list_services_async()
+
+    def _on_services_loaded(self, services: list[ServiceInfo]) -> None:
+        """Handle async services loaded signal."""
+        self._services = services
+        self._set_loading(False)
+        self.services_loaded.emit(self.get_filtered_services())
+
+    def _on_operation_failed(self, error: Exception) -> None:
+        """Handle async operation failure."""
+        self._set_loading(False)
+        self.operation_failed.emit(error)
+
+    def _set_loading(self, loading: bool) -> None:
+        """Set loading state and emit signal if changed."""
+        if self._loading != loading:
+            self._loading = loading
+            self.loading_changed.emit(loading)
 
     def get_filtered_services(self) -> list[ServiceInfo]:
         if not self._filter_text:
@@ -67,6 +110,39 @@ class ServicesViewModel:
         )
         _log.info("service_stop_requested", name=name, op_id=request.operation_id)
         return self._manager.stop_service(name)
+
+    def restart_service(self, name: str) -> OperationResult:
+        request = OperationRequest(
+            operation_name="restart_service",
+            module_id="services",
+            risk_level=RiskLevel.MODERATE,
+            description=f"Restart Windows service '{name}'",
+            target=name,
+        )
+        _log.info("service_restart_requested", name=name, op_id=request.operation_id)
+        return self._manager.restart_service(name)
+
+    def pause_service(self, name: str) -> OperationResult:
+        request = OperationRequest(
+            operation_name="pause_service",
+            module_id="services",
+            risk_level=RiskLevel.MODERATE,
+            description=f"Pause Windows service '{name}'",
+            target=name,
+        )
+        _log.info("service_pause_requested", name=name, op_id=request.operation_id)
+        return self._manager.pause_service(name)
+
+    def resume_service(self, name: str) -> OperationResult:
+        request = OperationRequest(
+            operation_name="resume_service",
+            module_id="services",
+            risk_level=RiskLevel.MODERATE,
+            description=f"Resume Windows service '{name}'",
+            target=name,
+        )
+        _log.info("service_resume_requested", name=name, op_id=request.operation_id)
+        return self._manager.resume_service(name)
 
     def refresh(self) -> list[ServiceInfo]:
         return self.load_services()
