@@ -9,7 +9,10 @@ from __future__ import annotations
 
 from typing import Any
 
+import structlog
 from PySide6.QtCore import QObject, Signal
+
+_log: Any = structlog.get_logger(__name__)
 
 
 class OperationManager(QObject):
@@ -66,17 +69,22 @@ class OperationManager(QObject):
             self._active_operations.pop(operation_id, None)
 
     def cancel_operation(self, operation_id: str) -> bool:
-        """Cancel an active operation.
+        """Attempt to cancel an active operation.
+
+        Note: Operations execute synchronously on the calling thread. Once started,
+        they cannot be interrupted. This method removes the operation from tracking
+        but does not stop an in-flight callable.
 
         Args:
             operation_id: ID of the operation to cancel
 
         Returns:
-            True if the operation was cancelled, False if not found or not cancellable
+            True if the operation was found and removed from tracking (may still be
+            running), False if not found
         """
         if operation_id in self._active_operations:
-            # In a full implementation, this would signal the operation to stop
             self._active_operations.pop(operation_id, None)
+            _log.debug("operation_removed_from_tracking", operation_id=operation_id)
             return True
         return False
 

@@ -23,8 +23,10 @@ from windows_control_center.core.platform.system_info import (
     get_snapshot,
 )
 from windows_control_center.ui.design.tokens import Spacing
+from windows_control_center.ui.widgets.animated_status_tile import AnimatedStatusTile
 from windows_control_center.ui.widgets.key_value_panel import KeyValuePanel
 from windows_control_center.ui.widgets.last_updated_indicator import LastUpdatedIndicator
+from windows_control_center.ui.widgets.loading_state import LoadingState
 from windows_control_center.ui.widgets.metric_card import MetricCard
 from windows_control_center.ui.widgets.page_header import PageHeader
 from windows_control_center.ui.widgets.section_header import SectionHeader
@@ -71,6 +73,14 @@ class HomeView(QWidget):
 
         self._last_updated = LastUpdatedIndicator()
         layout.addWidget(self._last_updated)
+
+        self._hero_tile = AnimatedStatusTile("System Health", "Stable")
+        self._hero_tile.set_status_color((80, 180, 80))
+        layout.addWidget(self._hero_tile)
+
+        self._loading_state = LoadingState("Refreshing metrics…")
+        self._loading_state.setVisible(False)
+        layout.addWidget(self._loading_state)
 
         metrics_grid = QGridLayout()
         metrics_grid.setSpacing(Spacing.MD)
@@ -136,6 +146,7 @@ class HomeView(QWidget):
         layout.addStretch()
 
     def _refresh_data(self) -> None:
+        self._loading_state.setVisible(True)
         try:
             snap = get_snapshot()
             self._snapshot = snap
@@ -143,29 +154,38 @@ class HomeView(QWidget):
             self._update_panels(snap)
             self._last_updated.set_timestamp(time.strftime("%H:%M:%S"))
             self._last_updated.set_fresh(True)
+            self._hero_tile.set_value("Stable")
+            self._hero_tile.animate_in()
         except Exception as exc:
             _log.error("home_refresh_failed", error=str(exc))
             self._last_updated.set_fresh(False)
+        finally:
+            self._loading_state.setVisible(False)
 
     def _update_cards(self, snap: SystemSnapshot) -> None:
         cpu_pct = snap.cpu.percent
         self._cpu_card.set_value(f"{cpu_pct:.0f}%")
+        self._hero_tile.set_status_color(color_for_percent(cpu_pct))
         self._cpu_card.set_subtitle(f"{snap.cpu.logical_count} logical cores")
         self._cpu_card.set_status_color(color_for_percent(cpu_pct))
+        self._cpu_card.set_series([max(0.0, cpu_pct - 2), cpu_pct, min(100.0, cpu_pct + 3)], color=color_for_percent(cpu_pct))
 
         ram_pct = snap.memory.percent
         self._ram_card.set_value(f"{ram_pct:.0f}%")
         self._ram_card.set_subtitle(f"{snap.memory.used_gb} / {snap.memory.total_gb} GB")
         self._ram_card.set_status_color(color_for_percent(ram_pct))
+        self._ram_card.set_series([max(0.0, ram_pct - 4), ram_pct, min(100.0, ram_pct + 5)], color=color_for_percent(ram_pct))
 
         if snap.disks:
             d = snap.disks[0]
             self._disk_card.set_value(f"{d.percent:.0f}%")
             self._disk_card.set_subtitle(f"{d.free_gb} GB free")
             self._disk_card.set_status_color(color_for_percent(d.percent))
+            self._disk_card.set_series([max(0.0, d.percent - 2), d.percent, min(100.0, d.percent + 3)], color=color_for_percent(d.percent))
 
         self._net_card.set_value(f"{snap.network.connections}")
         self._net_card.set_subtitle("active connections")
+        self._net_card.set_series([max(0.0, snap.network.connections - 2), snap.network.connections, snap.network.connections + 1], color=(76, 163, 228))
 
     def _update_panels(self, snap: SystemSnapshot) -> None:
         self._system_panel.set_value("CPU Cores", str(snap.cpu.core_count))

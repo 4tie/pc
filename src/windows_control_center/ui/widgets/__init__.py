@@ -6,6 +6,7 @@ from windows_control_center.ui.widgets.filter_bar import SearchField
 from windows_control_center.ui.widgets.health_badge import HealthBadge
 from windows_control_center.ui.widgets.key_value_panel import KeyValuePanel
 from windows_control_center.ui.widgets.last_updated_indicator import LastUpdatedIndicator
+from windows_control_center.ui.widgets.loading_overlay import LoadingOverlay
 from windows_control_center.ui.widgets.loading_state import LoadingState
 from windows_control_center.ui.widgets.metric_card import MetricCard
 from windows_control_center.ui.widgets.page_header import PageHeader
@@ -22,6 +23,7 @@ __all__ = [
     "HealthBadge",
     "KeyValuePanel",
     "LastUpdatedIndicator",
+    "LoadingOverlay",
     "LoadingState",
     "MetricCard",
     "PageHeader",

@@ -37,15 +37,16 @@ class ServicesViewModel(QObject):
         self._manager = manager or WindowsServiceManager(
             executor=CommandExecutor(),
             operation_manager=operation_manager,
-            parent=self,
         )
+        self._operation_manager = operation_manager
         self._services: list[ServiceInfo] = []
         self._filter_text: str = ""
         self._loading = False
 
-        # Connect to service manager signals
-        self._manager.services_loaded.connect(self._on_services_loaded)
-        self._manager.operation_failed.connect(self._on_operation_failed)
+        # Connect to operation manager signals for async operation results
+        if self._operation_manager:
+            self._operation_manager.operation_finished.connect(self._on_operation_finished)
+            self._operation_manager.operation_failed.connect(self._on_operation_error)
 
     def load_services(self) -> list[ServiceInfo]:
         """Synchronous method - kept for backward compatibility."""
@@ -57,16 +58,25 @@ class ServicesViewModel(QObject):
         self._set_loading(True)
         self._manager.list_services_async()
 
-    def _on_services_loaded(self, services: list[ServiceInfo]) -> None:
-        """Handle async services loaded signal."""
-        self._services = services
-        self._set_loading(False)
-        self.services_loaded.emit(self.get_filtered_services())
+    def _on_operation_finished(self, operation_id: str, result: Any) -> None:
+        """Handle operation completion from OperationManager."""
+        if operation_id == "list_services":
+            try:
+                services = self._manager.parse_services_result(result)
+                self._services = services
+                self._set_loading(False)
+                self.services_loaded.emit(self.get_filtered_services())
+            except Exception as exc:
+                _log.error("parse_services_failed", error=str(exc))
+                self._set_loading(False)
+                self.operation_failed.emit(exc)
 
-    def _on_operation_failed(self, error: Exception) -> None:
-        """Handle async operation failure."""
-        self._set_loading(False)
-        self.operation_failed.emit(error)
+    def _on_operation_error(self, operation_id: str, error: Exception) -> None:
+        """Handle operation failure from OperationManager."""
+        if operation_id == "list_services":
+            _log.error("operation_failed", operation_id=operation_id, error=str(error))
+            self._set_loading(False)
+            self.operation_failed.emit(error)
 
     def _set_loading(self, loading: bool) -> None:
         """Set loading state and emit signal if changed."""

@@ -35,7 +35,7 @@ class LastUpdatedIndicator(QWidget):
     def set_fresh(self, fresh: bool) -> None:
         if fresh:
             self._dot.setStyleSheet(
-                "background-color: rgb(16,124,16); border-radius: 3px;"
+                "background-color: rgb(0,120,212); border-radius: 3px;"
             )
         else:
             self._dot.setStyleSheet(

@@ -27,7 +27,11 @@ _COLUMNS = ["Provider", "Date", "Version", "Device Class", "INF Name"]
 
 
 class DriversView(QWidget):
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        operation_manager: Any | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self.setAccessibleName("Drivers")
         self._vm = DriverViewModel()

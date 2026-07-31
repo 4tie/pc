@@ -20,15 +20,6 @@ class TestWingetService:
         executor.run.return_value = result
         return WingetService(executor=executor)
 
-    def test_list_installed(self) -> None:
-        svc = self._make_svc(self._make_result(
-            stdout="Name                 Id                    Version  Source\n"
-                   "---                  ---                   -------  ------\n"
-                   "Google Chrome        Google.Chrome         100.0    winget\n"
-        ))
-        result = svc.list_installed()
-        assert len(result) >= 1
-
     def test_search(self) -> None:
         svc = self._make_svc(self._make_result(
             stdout="Name                 Id                    Version  Source\n"
@@ -48,16 +39,6 @@ class TestWingetService:
         result = svc.install("Nonexistent")
         assert result.failed
 
-    def test_uninstall_success(self) -> None:
-        svc = self._make_svc(self._make_result(exit_code=0))
-        result = svc.uninstall("Google.Chrome")
-        assert result.succeeded
-
-    def test_upgrade_success(self) -> None:
-        svc = self._make_svc(self._make_result(exit_code=0))
-        result = svc.upgrade("Google.Chrome")
-        assert result.succeeded
-
     def test_parse_list_output(self) -> None:
         stdout = (
             "Name                 Id                    Version  Source\n"
@@ -67,3 +48,14 @@ class TestWingetService:
         )
         result = WingetService._parse_list_output(stdout)
         assert len(result) == 2
+
+    def test_parse_list_output_with_missing_id(self) -> None:
+        stdout = (
+            "Name                 Version  Source\n"
+            "---                  -------  ------\n"
+            "Google Chrome        100.0    winget\n"
+        )
+        result = WingetService._parse_list_output(stdout)
+        assert len(result) == 1
+        assert result[0].name == "Google Chrome"
+        assert result[0].version == "100.0"

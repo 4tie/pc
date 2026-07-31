@@ -57,3 +57,45 @@ class TestInstalledSoftwareViewModel:
         result = vm.refresh()
         assert len(result) == 1
         mock_invalidate.assert_called_once()
+
+    @patch.object(InstalledSoftwareService, "uninstall_winget")
+    def test_uninstall_winget(self, mock_uninstall: MagicMock) -> None:
+        from windows_control_center.core.operations.model import OperationStatus, OperationResult
+        mock_uninstall.return_value = OperationResult(
+            operation_id="",
+            operation_name="winget_uninstall",
+            status=OperationStatus.SUCCEEDED,
+            message="Uninstalled",
+        )
+        vm = InstalledSoftwareViewModel()
+        result = vm.uninstall_winget("Google.Chrome")
+        assert result.status == OperationStatus.SUCCEEDED
+        mock_uninstall.assert_called_once_with("Google.Chrome")
+
+    @patch.object(InstalledSoftwareService, "upgrade_winget")
+    def test_upgrade_winget(self, mock_upgrade: MagicMock) -> None:
+        from windows_control_center.core.operations.model import OperationStatus, OperationResult
+        mock_upgrade.return_value = OperationResult(
+            operation_id="",
+            operation_name="winget_upgrade",
+            status=OperationStatus.SUCCEEDED,
+            message="Upgraded",
+        )
+        vm = InstalledSoftwareViewModel()
+        result = vm.upgrade_winget("Google.Chrome")
+        assert result.status == OperationStatus.SUCCEEDED
+        mock_upgrade.assert_called_once_with("Google.Chrome")
+
+    @patch.object(InstalledSoftwareService, "upgrade_all_winget")
+    def test_upgrade_all_winget(self, mock_upgrade_all: MagicMock) -> None:
+        from windows_control_center.core.operations.model import OperationStatus, OperationResult
+        mock_upgrade_all.return_value = OperationResult(
+            operation_id="",
+            operation_name="winget_upgrade_all",
+            status=OperationStatus.SUCCEEDED,
+            message="All upgraded",
+        )
+        vm = InstalledSoftwareViewModel()
+        result = vm.upgrade_all_winget()
+        assert result.status == OperationStatus.SUCCEEDED
+        mock_upgrade_all.assert_called_once()

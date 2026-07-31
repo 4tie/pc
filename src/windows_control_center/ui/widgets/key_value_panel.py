@@ -9,6 +9,9 @@ class KeyValuePanel(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setAccessibleName("Key-value panel")
+        self.setStyleSheet(
+            "KeyValuePanel { background-color: palette(base); border: 1px solid palette(midlight); border-radius: 8px; padding: 8px; }"
+        )
         self._grid = QGridLayout(self)
         self._grid.setContentsMargins(0, 0, 0, 0)
         self._grid.setSpacing(Spacing.SM)

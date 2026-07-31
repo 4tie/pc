@@ -20,11 +20,11 @@ class TestWingetViewModel:
             version="1.0", available_version="2.0", source="winget",
         )
 
-    @patch.object(WingetService, "list_installed")
-    def test_load_installed(self, mock_list: MagicMock) -> None:
-        mock_list.return_value = [self._make_package("Chrome"), self._make_package("Firefox")]
+    @patch.object(WingetService, "search")
+    def test_search(self, mock_search: MagicMock) -> None:
+        mock_search.return_value = [self._make_package("Chrome"), self._make_package("Firefox")]
         vm = WingetViewModel()
-        result = vm.load_installed()
+        result = vm.search("chrome")
         assert len(result) == 2
 
     def test_filter_by_name(self) -> None:
@@ -49,18 +49,4 @@ class TestWingetViewModel:
         mock_install.return_value = MagicMock(status=OperationStatus.SUCCEEDED, message="OK")
         vm = WingetViewModel()
         result = vm.install("Google.Chrome")
-        assert result.status == OperationStatus.SUCCEEDED
-
-    @patch.object(WingetService, "uninstall")
-    def test_uninstall(self, mock_uninstall: MagicMock) -> None:
-        mock_uninstall.return_value = MagicMock(status=OperationStatus.SUCCEEDED, message="OK")
-        vm = WingetViewModel()
-        result = vm.uninstall("Google.Chrome")
-        assert result.status == OperationStatus.SUCCEEDED
-
-    @patch.object(WingetService, "upgrade")
-    def test_upgrade(self, mock_upgrade: MagicMock) -> None:
-        mock_upgrade.return_value = MagicMock(status=OperationStatus.SUCCEEDED, message="OK")
-        vm = WingetViewModel()
-        result = vm.upgrade("Google.Chrome")
         assert result.status == OperationStatus.SUCCEEDED

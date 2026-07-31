@@ -29,6 +29,8 @@ _log: Any = structlog.get_logger(__name__)
 
 _COLUMNS = ["Name", "Display Name", "Status", "Start Type", "PID"]
 
+_REFRESH_DELAY_MS = 1500
+
 
 class ServicesView(QWidget):
     def __init__(
@@ -40,6 +42,9 @@ class ServicesView(QWidget):
         self.setAccessibleName("Services")
         self._vm = ServicesViewModel(operation_manager=operation_manager, parent=self)
         self._loading_overlay: LoadingOverlay | None = None
+        self._refresh_timer = QTimer(self)
+        self._refresh_timer.setSingleShot(True)
+        self._refresh_timer.timeout.connect(self._refresh_async)
         self._build_ui()
         self._connect_signals()
         self._refresh_async()
@@ -54,7 +59,7 @@ class ServicesView(QWidget):
             subtitle="Manage Windows services",
             show_refresh=True,
         )
-        self._header.refresh_requested.connect(self._refresh)
+        self._header.refresh_requested.connect(self._on_refresh_requested)
         layout.addWidget(self._header)
 
         filter_row = QHBoxLayout()
@@ -103,17 +108,17 @@ class ServicesView(QWidget):
         self._vm.loading_changed.connect(self._on_loading_changed)
         self._vm.operation_failed.connect(self._on_operation_failed)
 
+    def _on_refresh_requested(self) -> None:
+        """Handle refresh button — always use async path."""
+        self._refresh_async()
+
     def _refresh_async(self) -> None:
         """Refresh services using async method."""
         self._vm.load_services_async()
 
-    def _refresh(self) -> None:
-        try:
-            services = self._vm.load_services()
-            self._populate_table(services)
-        except Exception as exc:
-            _log.error("services_load_failed", error=str(exc))
-            self._status_label.setText(f"Error loading services: {exc}")
+    def _schedule_refresh(self, delay_ms: int = _REFRESH_DELAY_MS) -> None:
+        """Schedule a delayed refresh, cancelling any pending refresh first."""
+        self._refresh_timer.start(delay_ms)
 
     def _populate_table(self, services: Any) -> None:
         rows = [
@@ -149,8 +154,7 @@ class ServicesView(QWidget):
         if confirmed:
             result = self._vm.start_service(name)
             self._status_label.setText(result.message)
-            # Delay refresh to allow service state transition
-            QTimer.singleShot(1500, self._refresh_async)
+            self._schedule_refresh()
 
     def _on_stop(self) -> None:
         row = self._table.get_selected_row()
@@ -170,8 +174,7 @@ class ServicesView(QWidget):
         if confirmed:
             result = self._vm.stop_service(name)
             self._status_label.setText(result.message)
-            # Delay refresh to allow service state transition
-            QTimer.singleShot(1500, self._refresh_async)
+            self._schedule_refresh()
 
     def _on_services_loaded(self, services: Any) -> None:
         """Handle async services loaded signal."""
@@ -195,13 +198,12 @@ class ServicesView(QWidget):
 
     def _show_context_menu(self, pos: QPoint) -> None:
         """Show context menu for service management."""
-        # Get the index at the position using the internal view
-        index = self._table._view.indexAt(pos)
+        index = self._table.index_at(pos)
         if not index.isValid():
             return
 
         row = index.row()
-        self._table._view.selectRow(row)
+        self._table.select_row(row)
         data = self._table.get_row(row)
         if not data:
             return
@@ -210,29 +212,24 @@ class ServicesView(QWidget):
 
         menu = QMenu(self)
 
-        # Start action
         start_action = menu.addAction("Start")
         start_action.setEnabled(status != "RUNNING")
         start_action.triggered.connect(lambda: self._on_start())
 
-        # Stop action
         stop_action = menu.addAction("Stop")
         stop_action.setEnabled(status == "RUNNING")
         stop_action.triggered.connect(lambda: self._on_stop())
 
         menu.addSeparator()
 
-        # Restart action
         restart_action = menu.addAction("Restart")
         restart_action.setEnabled(status == "RUNNING")
         restart_action.triggered.connect(lambda: self._on_restart())
 
-        # Pause action
         pause_action = menu.addAction("Pause")
         pause_action.setEnabled(status == "RUNNING")
         pause_action.triggered.connect(lambda: self._on_pause())
 
-        # Resume action
         resume_action = menu.addAction("Resume")
         resume_action.setEnabled(status == "PAUSED")
         resume_action.triggered.connect(lambda: self._on_resume())
@@ -257,8 +254,7 @@ class ServicesView(QWidget):
         if confirmed:
             result = self._vm.restart_service(name)
             self._status_label.setText(result.message)
-            # Delay refresh to allow service state transition
-            QTimer.singleShot(2000, self._refresh_async)
+            self._schedule_refresh(2000)
 
     def _on_pause(self) -> None:
         row = self._table.get_selected_row()
@@ -278,8 +274,7 @@ class ServicesView(QWidget):
         if confirmed:
             result = self._vm.pause_service(name)
             self._status_label.setText(result.message)
-            # Delay refresh to allow service state transition
-            QTimer.singleShot(1500, self._refresh_async)
+            self._schedule_refresh()
 
     def _on_resume(self) -> None:
         row = self._table.get_selected_row()
@@ -299,5 +294,4 @@ class ServicesView(QWidget):
         if confirmed:
             result = self._vm.resume_service(name)
             self._status_label.setText(result.message)
-            # Delay refresh to allow service state transition
-            QTimer.singleShot(1500, self._refresh_async)
+            self._schedule_refresh()

@@ -88,13 +88,13 @@ class TestSortableTable:
         table = SortableTable(columns=["Name", "Status"])
         table.set_data([["Test", "OK"]])
         model = table._model
-        from PySide6.QtCore import QModelIndex
 
         idx = model.index(0, 0)
         assert model.data(idx) == "Test"
 
     def test_model_headers(self, qapp: QApplication) -> None:
         from PySide6.QtCore import Qt
+
         from windows_control_center.ui.tables.sortable_table import SortableTable
 
         table = SortableTable(columns=["Name", "Status"])

@@ -329,6 +329,11 @@ class Bootstrap:
             if desc.module_id == "ai_assistant":
                 from windows_control_center.modules.ai_assistant.view import AIAssistantView
                 return AIAssistantView()
+            if desc.module_id == "system_deployment":
+                from windows_control_center.modules.system_deployment.view import (
+                    SystemDeploymentView,
+                )
+                return SystemDeploymentView()
             # Fallback for any future AVAILABLE module not yet handled here
             return PlannedModuleView(desc)
 
@@ -497,7 +502,8 @@ def _register_all_modules(registry: ModuleRegistry) -> None:
         ModuleDescriptor("backup",           "Backup",            icon_ref="💾", nav_order=13),
         ModuleDescriptor("tweaks",           "Tweaks",            icon_ref="⚡", nav_order=14),
         ModuleDescriptor("ai_assistant",     "AI Assistant",      icon_ref="🤖", nav_order=15),
-        ModuleDescriptor("settings",         "Settings",          icon_ref="⚙️", nav_order=16),
+        ModuleDescriptor("system_deployment","System Deployment",icon_ref="🚀", nav_order=16),
+        ModuleDescriptor("settings",         "Settings",          icon_ref="⚙️", nav_order=17),
     ]
     for descriptor in descriptors:
         registry.register(descriptor)

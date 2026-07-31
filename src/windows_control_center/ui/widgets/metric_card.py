@@ -14,6 +14,7 @@ from windows_control_center.ui.design.tokens import (
     FontSize,
     Spacing,
 )
+from windows_control_center.ui.widgets.sparkline_chart import SparklineChart
 
 
 class MetricCard(QWidget):
@@ -32,8 +33,9 @@ class MetricCard(QWidget):
 
         self.setStyleSheet(
             f"MetricCard {{ background-color: palette(base); "
-            f"border: 1px solid palette(mid); border-radius: {BorderRadius.LG}px; "
+            f"border: 1px solid palette(midlight); border-radius: {BorderRadius.XL}px; "
             f"padding: {Spacing.MD}px; }}"
+            "MetricCard:hover { border-color: palette(highlight); }"
         )
 
         shadow = QGraphicsDropShadowEffect()
@@ -80,6 +82,10 @@ class MetricCard(QWidget):
         self._subtitle_label.setVisible(bool(subtitle))
         layout.addWidget(self._subtitle_label)
 
+        self._sparkline = SparklineChart(self)
+        self._sparkline.setVisible(False)
+        layout.addWidget(self._sparkline)
+
     def set_value(self, value: str) -> None:
         self._value_label.setText(value)
 
@@ -95,6 +101,13 @@ class MetricCard(QWidget):
                 self._status_dot.setVisible(True)
             else:
                 self._status_dot.setVisible(False)
+
+    def set_series(self, values: list[float] | None, *, color: tuple[int, int, int] | None = None) -> None:
+        self._sparkline.set_series(values)
+        if color is not None:
+            self._sparkline.set_color(color)
+        elif self._status_color is not None:
+            self._sparkline.set_color(self._status_color)
 
 
 class _StatusDot(QWidget):

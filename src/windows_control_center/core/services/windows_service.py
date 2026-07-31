@@ -9,7 +9,6 @@ from __future__ import annotations
 from typing import Any
 
 import structlog
-from PySide6.QtCore import QObject, Signal
 
 from windows_control_center.core.commands.executor import CommandExecutor
 from windows_control_center.core.errors.base import ServiceOperationError
@@ -62,29 +61,16 @@ _STATUS_STRING_MAP = {
 }
 
 
-class WindowsServiceManager(QObject):
+class WindowsServiceManager:
     risk_level = RiskLevel.MODERATE
-
-    # Signals for async operations
-    services_loaded = Signal(list)  # list[ServiceInfo]
-    service_loaded = Signal(object)  # ServiceInfo
-    operation_finished = Signal(object)  # OperationResult
-    operation_failed = Signal(object)  # Exception
 
     def __init__(
         self,
         executor: CommandExecutor | None = None,
         operation_manager: OperationManager | None = None,
-        parent: QObject | None = None,
     ) -> None:
-        super().__init__(parent)
         self._executor = executor or CommandExecutor()
         self._operation_manager = operation_manager
-
-        # Connect to operation manager signals if available
-        if self._operation_manager:
-            self._operation_manager.operation_finished.connect(self._on_operation_finished)
-            self._operation_manager.operation_failed.connect(self._on_operation_failed)
 
     def list_services(self) -> list[ServiceInfo]:
         """Synchronous method - fetches services via PowerShell for full data."""
@@ -106,7 +92,7 @@ class WindowsServiceManager(QObject):
         return self._parse_ps_services(result.stdout)
 
     def list_services_async(self) -> str:
-        """Async method - returns operation ID."""
+        """Async method - delegates to OperationManager. Returns operation ID."""
         if not self._operation_manager:
             _log.warning("operation_manager_not_set")
             return ""
@@ -115,12 +101,21 @@ class WindowsServiceManager(QObject):
             "Get-Service | Select-Object Name, Status, StartType, DisplayName, "
             "ProcessId | ConvertTo-Json"
         )
-        operation_id = self._operation_manager.run_command(
-            ["powershell", "-NoProfile", "-Command", ps_script],
-            operation_id="list_services",
-            timeout_s=30,
-        )
-        return operation_id
+
+        def _fetch() -> Any:
+            return self._executor.run(
+                ["powershell", "-NoProfile", "-Command", ps_script],
+                timeout_s=30,
+            )
+
+        self._operation_manager.execute_operation("list_services", _fetch)
+        return "list_services"
+
+    def parse_services_result(self, result: Any) -> list[ServiceInfo]:
+        """Parse the result of a list_services operation into ServiceInfo list."""
+        if hasattr(result, "stdout"):
+            return self._parse_ps_services(result.stdout)
+        return []
 
     def get_service(self, name: str) -> ServiceInfo:
         result = self._executor.run(
@@ -188,10 +183,6 @@ class WindowsServiceManager(QObject):
         stop_result = self.stop_service(name)
         if stop_result.status != OperationStatus.SUCCEEDED:
             return stop_result
-
-        # Wait a moment for the service to stop
-        import time
-        time.sleep(1)
 
         start_result = self.start_service(name)
         if start_result.status != OperationStatus.SUCCEEDED:
@@ -264,6 +255,10 @@ class WindowsServiceManager(QObject):
                 current["display_name"] = value
             elif key == "STATE":
                 current["status"] = self._parse_state(value)
+            elif key == "START_TYPE":
+                current["start_type"] = self._parse_start_type(value)
+            elif key == "PID":
+                current["pid"] = value
 
         if current:
             services.append(self._make_service(current))
@@ -298,7 +293,8 @@ class WindowsServiceManager(QObject):
             if isinstance(raw_start, int):
                 start_type = _START_TYPE_MAP.get(raw_start, "UNKNOWN")
             else:
-                start_type = _START_TYPE_STRING_MAP.get(str(raw_start or ""), str(raw_start or "UNKNOWN"))
+                raw_start_str = str(raw_start or "")
+                start_type = _START_TYPE_STRING_MAP.get(raw_start_str, raw_start_str or "UNKNOWN")
             pid = item.get("ProcessId")
             services.append(ServiceInfo(
                 name=name,
@@ -314,20 +310,17 @@ class WindowsServiceManager(QObject):
         """Query individual service to get PID information."""
         result = self._executor.run([_SC_EXE, "query", name], timeout_s=10)
         if result.exit_code != 0:
-            # Fall back to service without PID
             return self.get_service(name)
 
         services = self._parse_sc_query(result.stdout)
         if not services:
             return self.get_service(name)
 
-        # Try to extract PID from the detailed query output
         for line in result.stdout.splitlines():
             line = line.strip()
             if line.startswith("PID:"):
                 pid_str = line.split(":", 1)[1].strip()
                 pid = int(pid_str) if pid_str.isdigit() else None
-                # Update the service with PID
                 service = services[0]
                 return ServiceInfo(
                     name=service.name,
@@ -341,18 +334,19 @@ class WindowsServiceManager(QObject):
         return services[0]
 
     def _make_service(self, fields: dict[str, str]) -> ServiceInfo:
+        pid_str = fields.get("pid", "")
+        pid = int(pid_str) if pid_str.isdigit() else None
         return ServiceInfo(
             name=fields.get("name", ""),
             display_name=fields.get("display_name", ""),
             status=fields.get("status", "UNKNOWN"),
             start_type=fields.get("start_type", "UNKNOWN"),
-            pid=None,
+            pid=pid,
             description="",
         )
 
     def _parse_state(self, state_line: str) -> str:
         """Parse sc.exe STATE field to extract status."""
-        # STATE format: "1  STOPPED" or "4  RUNNING"
         parts = state_line.split()
         if len(parts) >= 2:
             state_code = parts[0]
@@ -368,55 +362,17 @@ class WindowsServiceManager(QObject):
             return state_map.get(state_code, parts[1])
         return state_line
 
-    def _parse_type(self, type_line: str) -> str:
-        """Parse sc.exe TYPE field to extract start type."""
-        # TYPE format: "10  WIN32_OWN_PROCESS" or "20  WIN32_SHARE_PROCESS"
-        # Or hex codes: "e0  USER_SHARE_PROCESS INSTANCE"
-        # Or decimal codes: "30  WIN32"
-        parts = type_line.split()
+    def _parse_start_type(self, start_line: str) -> str:
+        """Parse sc.exe START_TYPE field to extract start type."""
+        parts = start_line.split()
         if len(parts) >= 2:
             type_code = parts[0]
-            # Try to convert as hex first
-            try:
-                hex_code = int(type_code, 16)
-                type_map = {
-                    0x10: "MANUAL",  # DEMAND_START
-                    0x20: "AUTO",    # AUTO_START
-                    0x30: "DISABLED",
-                    0x110: "MANUAL",
-                    0x120: "AUTO",
-                    0x130: "DISABLED",
-                }
-                return type_map.get(hex_code, parts[1])
-            except ValueError:
-                # Try to convert as decimal
-                try:
-                    dec_code = int(type_code, 10)
-                    type_map = {
-                        10: "MANUAL",
-                        20: "AUTO",
-                        30: "DISABLED",
-                        110: "MANUAL",
-                        120: "AUTO",
-                        130: "DISABLED",
-                    }
-                    return type_map.get(dec_code, parts[1])
-                except ValueError:
-                    # Not a number, use the text description
-                    return parts[1]
-        return type_line
-
-    def _on_operation_finished(self, operation_id: str, result: Any) -> None:
-        """Handle operation completion from OperationManager."""
-        if operation_id == "list_services":
-            try:
-                services = self._parse_ps_services(result.stdout)
-                self.services_loaded.emit(services)
-            except Exception as exc:
-                _log.error("parse_services_failed", error=str(exc))
-                self.operation_failed.emit(exc)
-
-    def _on_operation_failed(self, operation_id: str, error: Exception) -> None:
-        """Handle operation failure from OperationManager."""
-        _log.error("operation_failed", operation_id=operation_id, error=str(error))
-        self.operation_failed.emit(error)
+            type_map = {
+                "0": "BOOT",
+                "1": "SYSTEM",
+                "2": "AUTO",
+                "3": "MANUAL",
+                "4": "DISABLED",
+            }
+            return type_map.get(type_code, parts[-1])
+        return start_line

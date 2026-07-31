@@ -2,7 +2,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt, Signal
+from PySide6.QtCore import (
+    QAbstractTableModel,
+    QItemSelection,
+    QModelIndex,
+    QPersistentModelIndex,
+    Qt,
+    Signal,
+)
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QHeaderView,
@@ -52,15 +59,21 @@ class SortableTable(QWidget):
         self._view.setAccessibleName("Table view")
 
         self._view.setStyleSheet(
-            f"QTableView {{ border: 1px solid palette(mid); "
+            f"QTableView {{ background-color: palette(base); "
+            f"alternate-background-color: palette(alternateBase); "
+            f"border: 1px solid palette(mid); "
             f"border-radius: {BorderRadius.MD}px; "
             f"font-size: {FontSize.BODY}pt; }}"
-            "QTableView::item { padding: 4px 8px; }"
+            "QTableView::item { padding: 6px 8px; }"
             "QTableView::item:selected { background-color: palette(highlight); }"
+            "QTableView::item:hover { background-color: palette(alternateBase); }"
         )
 
         self._view.clicked.connect(self._on_click)
         self._view.doubleClicked.connect(self._on_double_click)
+        self._view.selectionModel().selectionChanged.connect(
+            self._on_selection_changed
+        )
 
         layout.addWidget(self._view)
 
@@ -87,6 +100,14 @@ class SortableTable(QWidget):
             return indexes[0].row()
         return None
 
+    def index_at(self, pos: Any) -> Any:
+        """Return the QModelIndex at the given widget-relative position."""
+        return self._view.indexAt(pos)
+
+    def select_row(self, row: int) -> None:
+        """Select the given row index."""
+        self._view.selectRow(row)
+
     def set_column_width(self, column: int, width: int) -> None:
         self._view.horizontalHeader().resizeSection(column, width)
 
@@ -98,6 +119,15 @@ class SortableTable(QWidget):
 
     def _on_double_click(self, index: QModelIndex) -> None:
         self.row_double_clicked.emit(index.row())
+
+    def _on_selection_changed(
+        self,
+        selected: QItemSelection,
+        deselected: QItemSelection,
+    ) -> None:
+        indexes = selected.indexes()
+        if indexes:
+            self.row_selected.emit(indexes[0].row())
 
 
 class _TableModel(QAbstractTableModel):

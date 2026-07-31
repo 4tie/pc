@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -77,3 +78,27 @@ class TestServicesViewModel:
         vm = ServicesViewModel()
         result = vm.stop_service("Spooler")
         assert result.status == OperationStatus.SUCCEEDED
+
+    def test_load_services_async_without_operation_manager(self) -> None:
+        vm = ServicesViewModel()
+        vm.load_services_async()
+        # Should not crash; loading state should be set
+        assert vm._loading is True
+
+    def test_on_operation_finished_parses_result(self) -> None:
+        vm = ServicesViewModel()
+        mock_result = MagicMock()
+        ps_data = [{"Name": "Test", "Status": "Running",
+                     "StartType": "Automatic", "DisplayName": "Test Svc",
+                     "ProcessId": 42}]
+        mock_result.stdout = json.dumps(ps_data)
+        vm._on_operation_finished("list_services", mock_result)
+        assert len(vm._services) == 1
+        assert vm._services[0].name == "Test"
+        assert vm._loading is False
+
+    def test_on_operation_finished_ignores_other_operations(self) -> None:
+        vm = ServicesViewModel()
+        vm._on_operation_finished("some_other_op", MagicMock())
+        # services should remain empty
+        assert vm._services == []

@@ -6,6 +6,7 @@ from typing import Any
 
 import structlog
 
+from windows_control_center.core.operations.model import OperationResult
 from windows_control_center.core.services.installed_software_service import InstalledSoftwareService
 from windows_control_center.domain.models.system import InstalledSoftwareInfo
 
@@ -37,6 +38,21 @@ class InstalledSoftwareViewModel:
     def set_filter(self, text: str) -> list[InstalledSoftwareInfo]:
         self._filter_text = text
         return self.get_filtered_software()
+
+    def uninstall(self, name: str) -> OperationResult:
+        return self._service.uninstall(name)
+
+    def uninstall_winget(self, package_id: str) -> OperationResult:
+        """Uninstall a package using Winget."""
+        return self._service.uninstall_winget(package_id)
+
+    def upgrade_winget(self, package_id: str) -> OperationResult:
+        """Upgrade a package using Winget."""
+        return self._service.upgrade_winget(package_id)
+
+    def upgrade_all_winget(self) -> OperationResult:
+        """Upgrade all packages via Winget."""
+        return self._service.upgrade_all_winget()
 
     def refresh(self) -> list[InstalledSoftwareInfo]:
         return self.load_software()

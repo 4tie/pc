@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
-from windows_control_center.core.services.startup_service import StartupService
 from windows_control_center.core.operations.model import OperationStatus
+from windows_control_center.core.services.startup_service import StartupService
 
 
 @pytest.mark.unit
@@ -47,11 +47,10 @@ class TestStartupService:
         svc = StartupService()
         with patch.object(
             svc, "_read_registry_startup_items", return_value=[registry_item]
+        ), patch.object(
+            svc, "_read_folder_startup_items", return_value=[folder_item]
         ):
-            with patch.object(
-                svc, "_read_folder_startup_items", return_value=[folder_item]
-            ):
-                result = svc.list_startup_items()
-                assert len(result) == 2
-                assert result[0].name == "RegApp"
-                assert result[1].name == "FolderApp"
+            result = svc.list_startup_items()
+            assert len(result) == 2
+            assert result[0].name == "RegApp"
+            assert result[1].name == "FolderApp"

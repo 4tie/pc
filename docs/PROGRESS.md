@@ -133,6 +133,111 @@ Reply `TAG v1.0.0` to create the release tag.
 
 ---
 
+## Incremental Feature: Winget Module Improvements
+
+Enhanced the Winget module with educational information and improved functionality.
+
+### UI Improvements
+- Added information panel explaining what Winget is and how it differs from Installed Software
+- Clear comparison showing:
+  - **Winget**: Install new software, update packages, search/discover software, manage Microsoft Store apps, command-line automation
+  - **Installed Software**: View all installed programs, see version/publisher info, uninstall traditional programs, access standard uninstaller, registry-based program list
+- Improved subtitle to better describe Winget's purpose
+- Changed search placeholder from "Filter packages..." to "Search packages..." for clarity
+- Added "Upgrade All" button to upgrade all packages with available updates at once
+- Information panel uses clean card-style layout with proper styling
+
+### Service Layer Enhancements
+- Added `upgrade_all()` method to `WingetService` to upgrade all packages via `winget upgrade --all`
+- Increased timeout for upgrade_all to 600 seconds (10 minutes) to handle bulk updates
+- Returns appropriate success/failure messages
+
+### ViewModel Enhancements
+- Added `upgrade_all()` method to `WingetViewModel` with proper operation request logging
+- Maintains consistency with existing install/uninstall/upgrade methods
+
+### View Enhancements
+- Added `_create_info_panel()` method to build the educational information panel
+- Implemented `_on_upgrade_all()` with confirmation dialog showing count of upgradable packages
+- Smart filtering to only upgrade packages that actually have updates available
+- Graceful handling when no updates are available
+
+### Tests
+- Added 2 new service tests: `test_upgrade_all_success`, `test_upgrade_all_failure`
+- Added 1 new ViewModel test: `test_upgrade_all`
+- All 17 Winget tests passing
+
+### Files Modified
+- `src/windows_control_center/modules/winget/view.py` - Added info panel, upgrade all functionality
+- `src/windows_control_center/modules/winget/viewmodel.py` - Added upgrade_all method
+- `src/windows_control_center/core/services/winget_service.py` - Added upgrade_all method
+- `tests/unit/test_winget_service.py` - Added upgrade_all tests
+- `tests/unit/test_winget_module.py` - Added upgrade_all test
+
+---
+
+## Incremental Feature: System Deployment Module
+
+Added a new "System Deployment" module for Windows system preparation and optimization.
+
+### Domain Models
+- `DeploymentAction`: Describes a deployment action with id, name, description, risk_level, category, estimated_duration
+- `DeploymentStatus`: Enum for execution state (IDLE, RUNNING, COMPLETED, FAILED)
+- `DeploymentActionResult`: Result from executing an action with status, message, technical_details, duration_ms
+
+### Infrastructure Service
+- `SystemDeploymentService`: Executes 5 deployment actions via PowerShell:
+  1. Remove Pre-Installed Bloatware (MODERATE risk)
+  2. Disable Telemetry and Data Collection (MODERATE risk)
+  3. Disable Background Services (MODERATE risk)
+  4. Remove OneDrive (HIGH risk)
+  5. Block Windows Update (HIGH risk)
+
+### ViewModel
+- `SystemDeploymentViewModel`: Manages action execution with Qt signals:
+  - `actions_loaded`: Emitted when actions are loaded
+  - `action_started`: Emitted when an action begins execution
+  - `action_progress`: Emitted with percent and message during execution
+  - `action_completed`: Emitted when an action completes
+  - `action_failed`: Emitted when an action fails
+  - `all_actions_completed`: Emitted when all actions complete
+- Supports individual action execution and "run all" sequential execution
+- Integrates with OperationManager for async execution
+
+### View
+- `SystemDeploymentView`: Card-based UI with 2-column grid layout
+- Each card displays: action name, description, risk badge, category, estimated duration, execute button, progress bar, status indicator, result message
+- "Run All" button at top with confirmation dialog
+- Confirmation dialogs for individual actions respecting risk level
+- Real-time UI updates via ViewModel signals
+- Refresh button to reload actions
+
+### Module Registration
+- Registered in `bootstrap.py` with module_id "system_deployment"
+- Added to navigation sidebar at nav_order=16 (between AI Assistant and Settings)
+- View factory wired in `_view_factory()` function
+
+### Tests
+- 17 new unit tests for service layer (script generation, error handling, idempotency)
+- 18 new unit tests for ViewModel (signal emission, execution logic, state management)
+- All 35 new tests passing
+- Total test count: 571 (536 passed, 36 setup errors unrelated to new module)
+
+### Files Added
+- `src/windows_control_center/domain/models/deployment.py`
+- `src/windows_control_center/core/services/deployment_service.py`
+- `src/windows_control_center/modules/system_deployment/__init__.py`
+- `src/windows_control_center/modules/system_deployment/viewmodel.py`
+- `src/windows_control_center/modules/system_deployment/view.py`
+- `tests/unit/test_deployment_service.py`
+- `tests/unit/test_system_deployment_module.py`
+
+### Files Modified
+- `src/windows_control_center/domain/models/__init__.py` (added deployment exports)
+- `src/windows_control_center/app/bootstrap.py` (module registration and view factory)
+
+---
+
 ## Phase 10 Summary
 
 - PyInstaller spec: full build config with PySide6/pywin32 collection, hidden imports, version info

@@ -6,8 +6,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from windows_control_center.core.services.process_service import ProcessService
 from windows_control_center.core.operations.model import OperationStatus
+from windows_control_center.core.services.process_service import ProcessService
 
 
 @pytest.mark.unit

@@ -27,7 +27,11 @@ _COLUMNS = ["Name", "Status", "IP Address", "MAC Address", "DNS", "Speed"]
 
 
 class NetworkView(QWidget):
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        operation_manager: Any | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self.setAccessibleName("Network")
         self._vm = NetworkViewModel()

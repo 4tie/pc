@@ -5,7 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 import structlog
+from PySide6.QtCore import QObject, Signal
 
+from windows_control_center.core.operations.manager import OperationManager
 from windows_control_center.core.operations.model import (
     OperationRequest,
     OperationResult,
@@ -17,9 +19,18 @@ from windows_control_center.domain.models.system import RegistryValue
 _log: Any = structlog.get_logger(__name__)
 
 
-class RegistryEditorViewModel:
-    def __init__(self, service: RegistryEditorService | None = None) -> None:
+class RegistryEditorViewModel(QObject):
+    loading_changed = Signal(bool)
+    operation_failed = Signal(object)
+
+    def __init__(
+        self,
+        service: RegistryEditorService | None = None,
+        operation_manager: OperationManager | None = None,
+    ) -> None:
+        super().__init__()
         self._service = service or RegistryEditorService()
+        self._operation_manager = operation_manager
         self._current_hive: str = "HKLM"
         self._current_path: str = ""
         self._keys: list[str] = []
@@ -46,11 +57,18 @@ class RegistryEditorViewModel:
         return list(self._values)
 
     def navigate_to(self, hive: str, path: str) -> tuple[list[str], list[RegistryValue]]:
-        self._current_hive = hive
-        self._current_path = path
-        keys = self.list_keys(hive, path)
-        values = self.list_values(hive, path)
-        return keys, values
+        self.loading_changed.emit(True)
+        try:
+            self._current_hive = hive
+            self._current_path = path
+            keys = self.list_keys(hive, path)
+            values = self.list_values(hive, path)
+            return keys, values
+        except Exception as exc:  # noqa: BLE001
+            self.operation_failed.emit(exc)
+            raise
+        finally:
+            self.loading_changed.emit(False)
 
     def navigate_up(self) -> tuple[list[str], list[RegistryValue]]:
         if not self._current_path:

@@ -15,7 +15,6 @@ from windows_control_center.core.platform.system_info import (
     color_for_percent,
     format_bytes,
     get_cpu_info,
-    get_disk_info,
     get_memory_info,
     get_network_info,
     get_snapshot,

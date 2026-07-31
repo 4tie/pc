@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
+from windows_control_center.core.errors.base import RegistryOperationError
+from windows_control_center.core.operations.model import OperationStatus
 from windows_control_center.core.platform.registry import (
     RegistryAdapter,
     _get_hive,
     _parse_type,
     _type_name,
 )
-from windows_control_center.core.errors.base import RegistryOperationError
-from windows_control_center.core.operations.model import OperationStatus
 
 
 @pytest.mark.unit

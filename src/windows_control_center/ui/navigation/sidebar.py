@@ -72,10 +72,12 @@ class _NavItemButton(QPushButton):
     def _style(collapsed: bool) -> str:
         align = "center" if collapsed else "left"
         return (
-            f"QPushButton {{ text-align: {align}; padding: 6px 8px; border: none; }}"
-            "QPushButton:checked { background-color: palette(highlight); "
-            "color: palette(highlighted-text); }"
-            "QPushButton:hover:!checked { background-color: palette(alternateBase); }"
+            f"QPushButton {{ text-align: {align}; padding: 8px 10px; margin: 2px 4px; "
+            f"border: 1px solid transparent; border-radius: 8px; }}"
+            "QPushButton:checked { background-color: rgba(76, 163, 228, 0.22); "
+            "color: palette(link); border-color: palette(link); }"
+            "QPushButton:hover:!checked { background-color: palette(alternateBase); "
+            "border-color: palette(midlight); }"
         )
 
 
@@ -140,9 +142,16 @@ class NavigationSidebar(QWidget):
         self._scroll.setWidgetResizable(True)
         self._scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._scroll.setFrameShape(self._scroll.Shape.NoFrame)
+        self._scroll.setStyleSheet("QScrollArea { background: transparent; }")
         outer.addWidget(self._scroll, stretch=1)
 
         self._nav_container = QWidget()
+        self._nav_container.setAutoFillBackground(True)
+        self._nav_container.setStyleSheet(
+            "background-color: palette(alternateBase); "
+            "border: 1px solid palette(mid); "
+            "border-radius: 12px;"
+        )
         self._nav_layout = QVBoxLayout(self._nav_container)
         self._nav_layout.setContentsMargins(4, 8, 4, 8)
         self._nav_layout.setSpacing(2)
@@ -155,6 +164,16 @@ class NavigationSidebar(QWidget):
         self._toggle_btn = QPushButton("◀" if not self._collapsed else "▶")
         self._toggle_btn.setFlat(True)
         self._toggle_btn.setFixedHeight(32)
+        self._toggle_btn.setStyleSheet(
+            "QPushButton { "
+            "border: 1px solid palette(mid); "
+            "border-radius: 8px; "
+            "margin: 6px; "
+            "background-color: transparent; }"
+            "QPushButton:hover { "
+            "background-color: palette(alternateBase); "
+            "border-color: palette(highlight); }"
+        )
         self._toggle_btn.setAccessibleName("Toggle sidebar collapse")
         self._toggle_btn.setToolTip("Collapse / expand the navigation panel")
         self._toggle_btn.clicked.connect(self._on_toggle)

@@ -5,12 +5,12 @@ from __future__ import annotations
 import pytest
 
 from windows_control_center.ui.design.tokens import (
+    DARK_COLORS,
+    LIGHT_COLORS,
     Animation,
     BorderRadius,
     ControlHeight,
     FontSize,
-    LIGHT_COLORS,
-    DARK_COLORS,
     Spacing,
     TableDensity,
     ThemeColors,

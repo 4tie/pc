@@ -36,7 +36,7 @@ class RegistryEditorView(QWidget):
     ) -> None:
         super().__init__(parent)
         self.setAccessibleName("Registry Editor")
-        self._vm = RegistryEditorViewModel(operation_manager=operation_manager, parent=self)
+        self._vm = RegistryEditorViewModel(operation_manager=operation_manager)
         self._loading_overlay: LoadingOverlay | None = None
         self._build_ui()
         self._connect_signals()

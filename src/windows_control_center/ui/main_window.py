@@ -19,7 +19,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 import structlog
-from PySide6.QtCore import QByteArray
+from PySide6.QtCore import QByteArray, QEasingCurve, QPropertyAnimation
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -143,7 +143,7 @@ class MainWindow(QMainWindow):
         if self._stack.indexOf(view) == -1:
             self._stack.addWidget(view)
 
-        self._stack.setCurrentWidget(view)
+        self._animate_page_transition(view)
         self._sidebar.select_module(module_id)
         self._app_state.active_module_id = module_id
         descriptor = self._nav_controller._registry.get(module_id)  # noqa: SLF001
@@ -168,6 +168,10 @@ class MainWindow(QMainWindow):
         h_layout = QHBoxLayout(central)
         h_layout.setContentsMargins(0, 0, 0, 0)
         h_layout.setSpacing(0)
+        central.setStyleSheet(
+            "QWidget { background: transparent; }"
+            "QMainWindow { background: transparent; }"
+        )
 
         # Navigation sidebar
         self._sidebar = NavigationSidebar(
@@ -181,6 +185,7 @@ class MainWindow(QMainWindow):
         separator = QWidget()
         separator.setFixedWidth(1)
         separator.setAutoFillBackground(True)
+        separator.setStyleSheet("background-color: palette(mid);")
         h_layout.addWidget(separator)
 
         # Main content stack
@@ -230,10 +235,47 @@ class MainWindow(QMainWindow):
 
     def _toggle_task_drawer(self) -> None:
         visible = not self._task_drawer.isVisible()
-        self._task_drawer.setVisible(visible)
+        self._task_drawer.setVisible(True)
+        self._reposition_task_drawer()
+        self._task_drawer.raise_()
         if visible:
-            # Position the drawer at the right of the content area
-            self._reposition_task_drawer()
+            self._task_drawer.setWindowOpacity(0.0)
+            self._animate_overlay(self._task_drawer, 0.0, 1.0)
+        else:
+            self._animate_overlay(self._task_drawer, 1.0, 0.0, hide_on_finish=True)
+
+    def _animate_page_transition(self, target_view: QWidget) -> None:
+        current = self._stack.currentWidget()
+        if current is None or current is target_view:
+            self._stack.setCurrentWidget(target_view)
+            return
+
+        target_view.setWindowOpacity(0.0)
+        self._stack.setCurrentWidget(target_view)
+        animation = QPropertyAnimation(target_view, b"windowOpacity")
+        animation.setDuration(180)
+        animation.setStartValue(0.0)
+        animation.setEndValue(1.0)
+        animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+        animation.start()
+
+    def _animate_overlay(
+        self,
+        widget: QWidget,
+        start: float,
+        end: float,
+        *,
+        hide_on_finish: bool = False,
+    ) -> None:
+        widget.setWindowOpacity(start)
+        animation = QPropertyAnimation(widget, b"windowOpacity")
+        animation.setDuration(180)
+        animation.setStartValue(start)
+        animation.setEndValue(end)
+        animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+        if hide_on_finish:
+            animation.finished.connect(lambda: widget.setVisible(False))
+        animation.start()
 
     def _reposition_task_drawer(self) -> None:
         central = self.centralWidget()
