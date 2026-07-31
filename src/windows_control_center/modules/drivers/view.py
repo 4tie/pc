@@ -13,13 +13,16 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from windows_control_center.core.errors.base import ElevationRequiredError
 from windows_control_center.core.operations.model import RiskLevel
 from windows_control_center.modules.drivers.viewmodel import DriverViewModel
 from windows_control_center.ui.design.tokens import FontSize, Spacing
 from windows_control_center.ui.tables.sortable_table import SortableTable
 from windows_control_center.ui.widgets.confirmation_dialog import ConfirmationDialog
+from windows_control_center.ui.widgets.error_state import ErrorState
 from windows_control_center.ui.widgets.filter_bar import SearchField
 from windows_control_center.ui.widgets.page_header import PageHeader
+from PySide6.QtWidgets import QVBoxLayout
 
 _log: Any = structlog.get_logger(__name__)
 
@@ -35,6 +38,7 @@ class DriversView(QWidget):
         super().__init__(parent)
         self.setAccessibleName("Drivers")
         self._vm = DriverViewModel()
+        self._error_state: ErrorState | None = None
         self._build_ui()
         self._refresh()
 
@@ -83,7 +87,11 @@ class DriversView(QWidget):
     def _refresh(self) -> None:
         try:
             drivers = self._vm.load_drivers()
+            self._show_table()
             self._populate_table(drivers)
+        except ElevationRequiredError as exc:
+            _log.warning("drivers_elevation_required", error=str(exc))
+            self._show_error_state(exc.title, exc.explanation, exc.technical_details)
         except Exception as exc:
             _log.error("drivers_load_failed", error=str(exc))
             self._status_label.setText(f"Error loading drivers: {exc}")
@@ -95,6 +103,32 @@ class DriversView(QWidget):
         ]
         self._table.set_data(rows)
         self._status_label.setText(f"{len(drivers)} drivers loaded")
+
+    def _show_error_state(self, title: str, explanation: str, details: str) -> None:
+        """Hide table and show error state widget."""
+        if self._error_state is None:
+            self._error_state = ErrorState(title=title, explanation=explanation, details=details)
+            self._error_state.retry_requested.connect(self._refresh)
+            layout = self.layout()
+            assert layout is not None
+            assert isinstance(layout, QVBoxLayout)
+            layout.insertWidget(2, self._error_state)  # Insert after header
+        else:
+            self._error_state.set_error(title, explanation, details)
+        self._table.hide()
+        self._search.hide()
+        self._export_btn.hide()
+        self._status_label.hide()
+        self._error_state.show()
+
+    def _show_table(self) -> None:
+        """Hide error state and show table."""
+        if self._error_state is not None:
+            self._error_state.hide()
+        self._table.show()
+        self._search.show()
+        self._export_btn.show()
+        self._status_label.show()
 
     def _on_filter(self, text: str) -> None:
         filtered = self._vm.set_filter(text)

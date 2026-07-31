@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from windows_control_center.core.errors.base import ElevationRequiredError
 from windows_control_center.core.operations.model import OperationStatus
 from windows_control_center.core.services.driver_service import DriverService
 from windows_control_center.domain.models.system import DriverInfo
@@ -56,3 +57,14 @@ class TestDriverViewModel:
         vm = DriverViewModel()
         result = vm.export_drivers("C:\\Drivers")
         assert result.status == OperationStatus.SUCCEEDED
+
+    @patch.object(DriverService, "list_drivers")
+    def test_load_drivers_elevation_error(self, mock_list: MagicMock) -> None:
+        mock_list.side_effect = ElevationRequiredError(
+            title="Administrator Privileges Required",
+            explanation="Querying device drivers requires administrator privileges.",
+            suggested_action="Restart the application as administrator to view drivers.",
+        )
+        vm = DriverViewModel()
+        with pytest.raises(ElevationRequiredError):
+            vm.load_drivers()

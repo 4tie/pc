@@ -7,6 +7,7 @@ from typing import Any
 import structlog
 
 from windows_control_center.core.commands.executor import CommandExecutor
+from windows_control_center.core.errors.base import ElevationRequiredError
 from windows_control_center.core.operations.model import (
     OperationResult,
     OperationStatus,
@@ -16,6 +17,19 @@ from windows_control_center.domain.models.system import DriverInfo
 _log: Any = structlog.get_logger(__name__)
 
 _DEFAULT_TIMEOUT_S = 60
+
+
+def _is_elevation_error(stderr: str) -> bool:
+    """Check if stderr indicates an elevation/permission error."""
+    elevation_indicators = [
+        "requires elevation",
+        "access is denied",
+        "COMException",
+        "not authorized",
+        "administrator",
+    ]
+    stderr_lower = stderr.lower()
+    return any(indicator in stderr_lower for indicator in elevation_indicators)
 
 
 class DriverService:
@@ -33,6 +47,13 @@ class DriverService:
             timeout_s=_DEFAULT_TIMEOUT_S,
         )
         if result.exit_code != 0:
+            if _is_elevation_error(result.stderr):
+                raise ElevationRequiredError(
+                    title="Administrator Privileges Required",
+                    explanation="Querying device drivers requires administrator privileges.",
+                    suggested_action="Restart the application as administrator to view drivers.",
+                    technical_details=result.stderr,
+                )
             _log.warning("driver_list_failed", stderr=result.stderr)
             return []
         return self._parse_driver_output(result.stdout)
@@ -51,6 +72,15 @@ class DriverService:
                 operation_name="export_drivers",
                 status=OperationStatus.SUCCEEDED,
                 message=f"Drivers exported to {destination}",
+                duration_ms=result.duration_ms,
+            )
+        if _is_elevation_error(result.stderr):
+            return OperationResult(
+                operation_id="",
+                operation_name="export_drivers",
+                status=OperationStatus.FAILED,
+                message="Administrator privileges required to export drivers",
+                technical_details="Restart the application as administrator to export drivers.",
                 duration_ms=result.duration_ms,
             )
         return OperationResult(
